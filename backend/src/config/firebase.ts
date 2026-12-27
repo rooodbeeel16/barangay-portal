@@ -12,7 +12,13 @@ export function initFirebase(): void {
 
   const serviceAccountPath = path.resolve(__dirname, 'serviceAccount.json');
 
-  if (fs.existsSync(serviceAccountPath)) {
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    // Tests: the Auth emulator needs no credentials, and must not use the real project
+    admin.initializeApp({
+      projectId: process.env.GCLOUD_PROJECT,
+      storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+    });
+  } else if (fs.existsSync(serviceAccountPath)) {
     // Local development: use service account key file
     const serviceAccount = require(serviceAccountPath);
     admin.initializeApp({

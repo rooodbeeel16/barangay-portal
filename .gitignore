@@ -7,3 +7,6 @@ backend/dist/
 backend/src/config/serviceAccount.json
 uploads/
 backend/uploads/
+
+# Emulator logs
+*-debug.log

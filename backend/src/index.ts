@@ -27,6 +27,12 @@ initFirebase();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Behind a proxy every visitor can appear to share one IP, which makes the rate
+// limits global. Set this to the number of proxy hops once measured in production.
+if (process.env.TRUST_PROXY_HOPS) {
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS));
+}
+
 // Security middleware
 app.use(helmet({
   contentSecurityPolicy: false,       // Disable for serving static HTML
@@ -92,8 +98,11 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, '../../frontend', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`🏘️  Barangay Sirangan Portal running on http://localhost:${PORT}`);
-});
+// Not when imported by the tests
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🏘️  Barangay Sirangan Portal running on http://localhost:${PORT}`);
+  });
+}
 
 export default app;
