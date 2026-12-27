@@ -60,7 +60,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Logging
 app.use(morgan('combined'));
 
-// Serve uploaded files (local dev only – production uses Firebase Cloud Storage)
+// Serve uploaded files (local dev only – new uploads go to Cloudinary)
 if (process.env.NODE_ENV !== 'production') {
   app.use('/uploads', express.static(path.join(__dirname, '../../uploads')));
 }

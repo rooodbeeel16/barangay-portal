@@ -2,7 +2,7 @@ import { PDFDocument, rgb, StandardFonts, PDFFont, PDFPage, PDFImage, RGB } from
 import * as fs from 'fs';
 import * as path from 'path';
 import { BARANGAY } from '../config/constants';
-import { db, storage } from '../config/firebase';
+import { db } from '../config/firebase';
 import * as admin from 'firebase-admin';
 
 // A4 page dimensions in points (1 inch = 72 pts)
@@ -558,18 +558,7 @@ export async function generateDocumentPDF(requestId: string): Promise<{ buffer: 
       throw new Error(`Unknown document type: ${data.documentType}`);
   }
 
-  // Upload to Firebase Storage
-  const storageFile = storage().file(`documents/${filename}`);
-  await storageFile.save(buffer, { metadata: { contentType: 'application/pdf' } });
-
-  // Update request with PDF URL
-  const [signedUrl] = await storageFile.getSignedUrl({
-    action: 'read',
-    expires: Date.now() + 60 * 60 * 1000, // 1 hour
-  });
-
   await db().collection('requests').doc(requestId).update({
-    pdfUrl: signedUrl,
     pdfGeneratedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
 

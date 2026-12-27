@@ -1,6 +1,5 @@
 import * as admin from 'firebase-admin';
 import type { Auth } from 'firebase-admin/auth';
-import type { Bucket } from '@google-cloud/storage';
 import * as fs from 'fs';
 import dotenv from 'dotenv';
 import path from 'path';
@@ -37,4 +36,3 @@ export function initFirebase(): void {
 
 export const db = () => admin.firestore();
 export const auth = (): Auth => admin.auth();
-export const storage = (): Bucket => admin.storage().bucket();

@@ -43,6 +43,8 @@ env:
     value: barangaysiranganeast@gmail.com
     availability:
       - RUNTIME
+  - variable: CLOUDINARY_URL
+    secret: CLOUDINARY_URL
   - variable: SMTP_USER
     secret: SMTP_USER
   - variable: SMTP_PASS
