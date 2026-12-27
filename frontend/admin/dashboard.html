@@ -678,7 +678,7 @@
 
   async function loadBlotterStats() {
     try {
-      const stats = await get('/api/blotter/stats');
+      const stats = await get('/blotter/stats');
       document.getElementById('bStatTotal').textContent = stats.total ?? 0;
       document.getElementById('bStatOpen').textContent = stats.OPEN ?? 0;
       document.getElementById('bStatMediation').textContent = stats.UNDER_MEDIATION ?? 0;
