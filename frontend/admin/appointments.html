@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Appointments — Barangay Sirangan Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared.css">
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -35,6 +36,7 @@
     @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
     .modal-box { animation: modalIn 0.2s ease forwards; }
   </style>
+  <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
 
@@ -89,7 +91,7 @@
         </select>
       </div>
       <div>
-        <label class="block text-xs font-bold text-gray-600 mb-1.5">Note to Resident <span class="text-gray-400 font-normal">(optional)</span></label>
+        <label class="block text-xs font-bold text-gray-600 mb-1.5">Note to Resident <span class="text-gray-500 font-normal">(optional)</span></label>
         <input type="text" id="reschedNote" maxlength="200" placeholder="Brief note about the schedule change…"
           class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
       </div>
@@ -97,7 +99,7 @@
     <p class="text-xs text-red-500 mb-4 hidden" id="reschedErr">Please select both a new date and time.</p>
     <div class="flex gap-3">
       <button onclick="closeModal('reschedule')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmReschedule()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-sm font-semibold transition">Confirm Reschedule</button>
+      <button onclick="confirmReschedule()" class="flex-1 bg-navy hover:bg-navy-dark text-white py-2.5 rounded-xl text-sm font-semibold transition">Confirm Reschedule</button>
     </div>
   </div>
 </div>
@@ -129,7 +131,7 @@
       <h3 id="deleteModalTitle" class="text-base font-bold text-gray-800">Delete Appointment</h3>
     </div>
     <p class="text-gray-500 text-sm mb-2">This will <strong>permanently delete</strong> the appointment request. This action cannot be undone.</p>
-    <p class="text-xs text-gray-400 mb-6">If you want to keep a record, use Archive instead.</p>
+    <p class="text-xs text-gray-500 mb-6">If you want to keep a record, use Archive instead.</p>
     <div class="flex gap-3">
       <button onclick="closeModal('delete')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
       <button onclick="confirmDelete()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
@@ -147,7 +149,7 @@
       <h3 id="archiveModalTitle" class="text-base font-bold text-gray-800">Archive Appointment</h3>
     </div>
     <p class="text-gray-500 text-sm mb-2">This appointment request will be moved to the archive.</p>
-    <p class="text-xs text-gray-400 mb-6">Archived records are automatically and permanently deleted after <strong>3 months</strong>.</p>
+    <p class="text-xs text-gray-500 mb-6">Archived records are automatically and permanently deleted after <strong>3 months</strong>.</p>
     <div class="flex gap-3">
       <button onclick="closeModal('archive')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
       <button onclick="confirmArchive()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-box-archive mr-1"></i>Archive</button>
@@ -176,7 +178,7 @@
 <div id="detailsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
   <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
     <!-- Header -->
-    <div class="bg-gradient-to-r from-[#1e3a5f] to-[#2a4f80] p-5 flex items-start justify-between">
+    <div class="bg-navy p-5 flex items-start justify-between">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
           <i class="fa-solid fa-calendar-check text-white text-lg"></i>
@@ -194,32 +196,32 @@
     <div class="p-5 space-y-4 max-h-[55vh] overflow-y-auto">
       <div class="grid grid-cols-2 gap-x-6 gap-y-4">
         <div>
-          <div class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Full Name</div>
+          <div class="text-xs font-bold text-gray-500 mb-1">Full Name</div>
           <div id="dName" class="text-sm font-semibold text-gray-800">—</div>
         </div>
         <div>
-          <div class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Contact</div>
+          <div class="text-xs font-bold text-gray-500 mb-1">Contact</div>
           <div id="dContact" class="text-sm text-gray-700">—</div>
         </div>
         <div>
-          <div class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Email</div>
+          <div class="text-xs font-bold text-gray-500 mb-1">Email</div>
           <div id="dEmail" class="text-sm text-gray-700 break-all">—</div>
         </div>
         <div>
-          <div class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Date &amp; Time</div>
+          <div class="text-xs font-bold text-gray-500 mb-1">Date &amp; Time</div>
           <div id="dDateTime" class="text-sm text-gray-700">—</div>
         </div>
       </div>
       <div>
-        <div class="text-xs font-bold text-gray-400 uppercase tracking-wide mb-1">Purpose</div>
+        <div class="text-xs font-bold text-gray-500 mb-1">Purpose</div>
         <div id="dPurpose" class="text-sm text-gray-700 leading-relaxed bg-gray-50 rounded-xl p-3 whitespace-pre-wrap">—</div>
       </div>
       <div id="dDeclineBlock" class="hidden">
-        <div class="text-xs font-bold text-red-400 uppercase tracking-wide mb-1">Decline Reason</div>
+        <div class="text-xs font-bold text-red-400 mb-1">Decline Reason</div>
         <div id="dDeclineReason" class="text-sm text-red-700 italic bg-red-50 rounded-xl p-3">—</div>
       </div>
       <div id="dReschedBlock" class="hidden">
-        <div class="text-xs font-bold text-blue-400 uppercase tracking-wide mb-1">Reschedule Note</div>
+        <div class="text-xs font-bold text-blue-400 mb-1">Reschedule Note</div>
         <div id="dReschedNote" class="text-sm text-blue-700 italic bg-blue-50 rounded-xl p-3">—</div>
       </div>
     </div>
@@ -242,28 +244,28 @@
         </div>
         <div>
           <div class="font-bold text-sm text-white leading-tight">Brgy. Sirangan</div>
-          <div class="text-[10px] text-blue-300/70 font-medium tracking-wide uppercase mt-0.5">Admin Portal</div>
+          <div class="text-[11px] text-blue-300/70 font-medium mt-0.5">Admin Portal</div>
         </div>
       </div>
     </div>
     <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-      <p class="px-3 pb-1.5 text-[9px] font-bold text-white/25 uppercase tracking-[.12em]">Main</p>
+      <p class="px-3 pb-1.5 text-[11px] font-bold text-white/25">Main</p>
       <a href="/admin/dashboard.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span> Dashboard</a>
       <a href="/admin/requests.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span> Requests</a>
       <a href="/admin/residents.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-users"></i></span> Residents</a>
       <a href="/admin/announcements.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-bullhorn"></i></span> Announcements</a>
       <a href="/admin/appointments.html" class="nav-link active"><span class="nav-icon"><i class="fa-solid fa-calendar-days"></i></span> Appointments</a>
       <a href="/admin/blotter.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-book"></i></span> Blotter</a>
-      <p class="px-3 pt-4 pb-1.5 text-[9px] font-bold text-white/25 uppercase tracking-[.12em]">System</p>
+      <p class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-white/25">System</p>
       <a href="/admin/audit-logs.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-pen-to-square"></i></span> Audit Logs</a>
       <a href="/admin/settings.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-gear"></i></span> Settings</a>
     </nav>
     <div class="px-4 py-3.5 border-t border-white/10">
       <div class="flex items-center gap-2.5 px-1">
-        <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] flex items-center justify-center text-xs font-bold text-white overflow-hidden flex-shrink-0" id="sidebarAvatar">?</div>
+        <div class="w-8 h-8 rounded-lg bg-navy flex items-center justify-center text-xs font-bold text-white overflow-hidden flex-shrink-0" id="sidebarAvatar">?</div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold text-white truncate" id="sidebarName">Loading…</div>
-          <div class="text-[10px] text-white/35 mt-0.5" id="sidebarRole">—</div>
+          <div class="text-[11px] text-white/35 mt-0.5" id="sidebarRole">—</div>
         </div>
         <button onclick="AuthService.logout()" title="Sign out" class="w-6 h-6 flex items-center justify-center text-white/30 hover:text-red-400 transition rounded"><i class="fa-solid fa-right-from-bracket text-xs"></i></button>
       </div>
@@ -276,26 +278,26 @@
     <header class="bg-white/80 backdrop-blur-md border-b border-gray-200/70 px-6 py-3.5 flex justify-between items-center sticky top-0 z-30" style="box-shadow:0 1px 0 rgba(0,0,0,.05)">
       <div class="anim-down" style="animation-delay:.04s">
         <h1 class="text-lg font-bold text-gray-900 leading-tight">Appointments</h1>
-        <p class="text-[11px] text-gray-400 font-medium mt-0.5">Manage appointment requests and document pickup schedules</p>
+        <p class="text-xs text-gray-500 font-medium mt-0.5">Manage appointment requests and document pickup schedules</p>
       </div>
       <div class="flex items-center gap-2">
         <div id="notifContainer"></div>
         <div class="relative" id="profileDropdown">
           <button onclick="toggleProfileDropdown()" class="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-gray-100 transition-all duration-150">
-            <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] text-white flex items-center justify-center text-xs font-bold overflow-hidden flex-shrink-0" id="profileAvatar">?</div>
+            <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center text-xs font-bold overflow-hidden flex-shrink-0" id="profileAvatar">?</div>
             <div class="text-left hidden sm:block">
               <div class="text-xs font-semibold text-gray-800 leading-tight" id="profileName"></div>
-              <div class="text-[10px] text-gray-400" id="profileRoleTag"></div>
+              <div class="text-[11px] text-gray-500" id="profileRoleTag"></div>
             </div>
-            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200" id="profileChevron"></i>
+            <i class="fa-solid fa-chevron-down text-[11px] text-gray-500 transition-transform duration-200" id="profileChevron"></i>
           </button>
           <div id="profileMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl py-2 z-50" style="box-shadow:0 16px 40px -8px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.07)">
             <div class="px-4 py-2.5 border-b border-gray-50 mb-1">
-              <div class="text-[10px] text-gray-400 uppercase tracking-wide font-semibold">Signed in as</div>
+              <div class="text-[11px] text-gray-500 font-semibold">Signed in as</div>
               <div class="text-xs font-semibold text-gray-800 truncate mt-0.5" id="profileMenuEmail"></div>
             </div>
-            <a href="/admin/settings.html" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition admin-only"><i class="fa-solid fa-gear w-4 text-gray-400 text-xs"></i> Settings</a>
-            <a href="/index.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition"><i class="fa-solid fa-house w-4 text-gray-400 text-xs"></i> Barangay Portal</a>
+            <a href="/admin/settings.html" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition admin-only"><i class="fa-solid fa-gear w-4 text-gray-500 text-xs"></i> Settings</a>
+            <a href="/index.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition"><i class="fa-solid fa-house w-4 text-gray-500 text-xs"></i> Barangay Portal</a>
             <div class="border-t border-gray-50 my-1.5"></div>
             <button onclick="AuthService.logout()" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"><i class="fa-solid fa-right-from-bracket w-4 text-xs"></i> Sign Out</button>
           </div>
@@ -307,7 +309,7 @@
       <!-- Tabs -->
       <div class="flex border-b border-gray-200 mb-6 gap-1">
         <button id="tab1Btn" onclick="switchTab(1)"
-          class="px-5 py-3 text-sm font-semibold border-b-2 border-[#1e3a5f] text-[#1e3a5f] -mb-px transition">
+          class="px-5 py-3 text-sm font-semibold border-b-2 border-navy text-navy -mb-px transition">
           <i class="fa-solid fa-calendar-check mr-1.5"></i>Appointment Requests
           <span id="tab1Badge" class="ml-1.5 bg-yellow-100 text-yellow-700 text-xs font-bold px-1.5 py-0.5 rounded-full"></span>
         </button>
@@ -323,31 +325,31 @@
         <!-- Stats -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#1e3a5f]/10 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-calendar-days text-[#1e3a5f] text-sm"></i></div>
-            <div><div class="text-xl font-bold text-[#1e3a5f] leading-tight" id="r_statTotal">—</div><div class="text-xs text-gray-400 mt-0.5">Total</div></div>
+            <div class="w-9 h-9 rounded-xl bg-navy/10 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-calendar-days text-navy text-sm"></i></div>
+            <div><div class="text-xl font-bold text-navy leading-tight" id="r_statTotal">—</div><div class="text-xs text-gray-500 mt-0.5">Total</div></div>
           </div>
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-yellow-50 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-clock text-yellow-500 text-sm"></i></div>
-            <div><div class="text-xl font-bold text-yellow-600 leading-tight" id="r_statPending">—</div><div class="text-xs text-gray-400 mt-0.5">Pending</div></div>
+            <div><div class="text-xl font-bold text-yellow-600 leading-tight" id="r_statPending">—</div><div class="text-xs text-gray-500 mt-0.5">Pending</div></div>
           </div>
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-circle-check text-green-500 text-sm"></i></div>
-            <div><div class="text-xl font-bold text-green-600 leading-tight" id="r_statApproved">—</div><div class="text-xs text-gray-400 mt-0.5">Approved</div></div>
+            <div><div class="text-xl font-bold text-green-600 leading-tight" id="r_statApproved">—</div><div class="text-xs text-gray-500 mt-0.5">Approved</div></div>
           </div>
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-calendar-xmark text-blue-500 text-sm"></i></div>
-            <div><div class="text-xl font-bold text-blue-600 leading-tight" id="r_statRescheduled">—</div><div class="text-xs text-gray-400 mt-0.5">Rescheduled</div></div>
+            <div><div class="text-xl font-bold text-blue-600 leading-tight" id="r_statRescheduled">—</div><div class="text-xs text-gray-500 mt-0.5">Rescheduled</div></div>
           </div>
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-circle-xmark text-red-400 text-sm"></i></div>
-            <div><div class="text-xl font-bold text-red-500 leading-tight" id="r_statDeclined">—</div><div class="text-xs text-gray-400 mt-0.5">Declined</div></div>
+            <div><div class="text-xl font-bold text-red-500 leading-tight" id="r_statDeclined">—</div><div class="text-xs text-gray-500 mt-0.5">Declined</div></div>
           </div>
         </div>
 
         <!-- Filters -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-4">
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <select id="r_filterStatus" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+            <select id="r_filterStatus" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
               <option value="">All Statuses</option>
               <option value="PENDING">Pending</option>
               <option value="APPROVED">Approved</option>
@@ -355,9 +357,9 @@
               <option value="DECLINED">Declined</option>
             </select>
             <input type="text" id="r_filterSearch" placeholder="Search by name or email…"
-              class="col-span-1 md:col-span-2 px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+              class="col-span-1 md:col-span-2 px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
             <div class="flex gap-2">
-              <button onclick="applyRequestFilters()" class="flex-1 bg-[#1e3a5f] text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">Apply Filters</button>
+              <button onclick="applyRequestFilters()" class="flex-1 bg-navy text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-navy-dark transition">Apply Filters</button>
               <button onclick="clearRequestFilters()" title="Clear filters" class="border border-gray-200 text-gray-600 px-3 py-2.5 rounded-xl text-sm hover:bg-gray-50 transition"><i class="fa-solid fa-xmark"></i></button>
             </div>
           </div>
@@ -398,7 +400,7 @@
             </table>
           </div>
           <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between flex-wrap gap-3">
-            <span class="text-xs text-gray-400" id="r_info"></span>
+            <span class="text-xs text-gray-500" id="r_info"></span>
             <div id="r_pagination"></div>
           </div>
         </div>
@@ -411,10 +413,10 @@
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-4 flex flex-wrap gap-3 items-end">
           <div>
             <label class="block text-xs font-semibold text-gray-500 mb-1">Filter by Date</label>
-            <input type="date" id="dateFilter" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+            <input type="date" id="dateFilter" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
           </div>
           <div class="flex gap-2">
-            <button onclick="loadByDate()" class="bg-[#1e3a5f] text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">Filter</button>
+            <button onclick="loadByDate()" class="bg-navy text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-navy-dark transition">Filter</button>
             <button onclick="clearDateFilter()" class="border border-gray-200 text-gray-600 px-4 py-2.5 rounded-xl text-sm hover:bg-gray-50 transition">All</button>
           </div>
           <span id="aptDateLabel" class="text-sm text-gray-500"></span>
@@ -423,7 +425,7 @@
         <!-- Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 text-center">
-            <div class="text-2xl font-bold text-[#1e3a5f]" id="statTotal">—</div>
+            <div class="text-2xl font-bold text-navy" id="statTotal">—</div>
             <div class="text-xs text-gray-500 mt-0.5">Total</div>
           </div>
           <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 text-center">
@@ -468,7 +470,7 @@
             </table>
           </div>
           <div class="px-4 py-3 border-t border-gray-100 flex items-center justify-between flex-wrap gap-3">
-            <span class="text-xs text-gray-400" id="aptInfo"></span>
+            <span class="text-xs text-gray-500" id="aptInfo"></span>
             <div id="apt_pagination"></div>
           </div>
         </div>
@@ -539,17 +541,17 @@
     var t1 = document.getElementById('tab1Btn');
     var t2 = document.getElementById('tab2Btn');
     if (n === 1) {
-      t1.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-[#1e3a5f] text-[#1e3a5f] -mb-px transition';
+      t1.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-[#17365c] text-[#17365c] -mb-px transition';
       t2.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 -mb-px transition';
     } else {
-      t2.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-[#1e3a5f] text-[#1e3a5f] -mb-px transition';
+      t2.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-[#17365c] text-[#17365c] -mb-px transition';
       t1.className = 'px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 -mb-px transition';
     }
   }
 
   // ── Pagination helper ─────────────────────────────────────────────────
   var PG_BTN  = 'min-w-[32px] h-8 px-2 rounded-lg text-xs font-semibold flex items-center justify-center transition ';
-  var PG_ACT  = PG_BTN + 'bg-[#1e3a5f] text-white';
+  var PG_ACT  = PG_BTN + 'bg-[#17365c] text-white';
   var PG_NORM = PG_BTN + 'border border-gray-200 text-gray-600 hover:bg-gray-100';
   var PG_DIS  = PG_BTN + 'border border-gray-100 text-gray-300 cursor-not-allowed';
 
@@ -563,15 +565,15 @@
     if (end - start < maxV - 1) start = Math.max(1, end - maxV + 1);
     var h = '<div class="flex items-center gap-1">';
     h += current > 1
-      ? '<button onclick="' + gotoFn + '(' + (current-1) + ')" class="' + PG_NORM + '"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>'
-      : '<button disabled class="' + PG_DIS  + '"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>';
-    if (start > 1) { h += '<button onclick="' + gotoFn + '(1)" class="' + PG_NORM + '">1</button>'; if (start > 2) h += '<span class="text-gray-400 text-xs px-1">…</span>'; }
+      ? '<button onclick="' + gotoFn + '(' + (current-1) + ')" class="' + PG_NORM + '"><i class="fa-solid fa-chevron-left text-[11px]"></i></button>'
+      : '<button disabled class="' + PG_DIS + '"><i class="fa-solid fa-chevron-left text-[11px]"></i></button>';
+    if (start > 1) { h += '<button onclick="' + gotoFn + '(1)" class="' + PG_NORM + '">1</button>'; if (start > 2) h += '<span class="text-gray-500 text-xs px-1">…</span>'; }
     for (var p = start; p <= end; p++)
       h += '<button onclick="' + gotoFn + '(' + p + ')" class="' + (p === current ? PG_ACT : PG_NORM) + '">' + p + '</button>';
-    if (end < total) { if (end < total - 1) h += '<span class="text-gray-400 text-xs px-1">…</span>'; h += '<button onclick="' + gotoFn + '(' + total + ')" class="' + PG_NORM + '">' + total + '</button>'; }
+    if (end < total) { if (end < total - 1) h += '<span class="text-gray-500 text-xs px-1">…</span>'; h += '<button onclick="' + gotoFn + '(' + total + ')" class="' + PG_NORM + '">' + total + '</button>'; }
     h += current < total
-      ? '<button onclick="' + gotoFn + '(' + (current+1) + ')" class="' + PG_NORM + '"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>'
-      : '<button disabled class="' + PG_DIS  + '"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>';
+      ? '<button onclick="' + gotoFn + '(' + (current+1) + ')" class="' + PG_NORM + '"><i class="fa-solid fa-chevron-right text-[11px]"></i></button>'
+      : '<button disabled class="' + PG_DIS + '"><i class="fa-solid fa-chevron-right text-[11px]"></i></button>';
     h += '</div>';
     el.innerHTML = h;
   }
@@ -595,7 +597,7 @@
     };
     var cls  = map[status]  || 'bg-gray-100 text-gray-700';
     var icon = icons[status] || 'fa-circle';
-    return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ' + cls + '"><i class="fa-solid ' + icon + ' text-[10px]"></i>' + esc(status) + '</span>';
+    return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ' + cls + '"><i class="fa-solid ' + icon + ' text-[11px]"></i>' + esc(status) + '</span>';
   }
 
   function renderRequests(items) {
@@ -627,7 +629,7 @@
     renderPagination('r_pagination', r_currentPage, totalPages, 'r_goToPage');
 
     if (!total) {
-      document.getElementById('r_table').innerHTML = '<tr><td colspan="7" class="text-center py-12 text-gray-400"><i class="fa-solid fa-calendar-xmark text-2xl mb-2 opacity-30 block"></i>No appointment requests found.</td></tr>';
+      document.getElementById('r_table').innerHTML = '<tr><td colspan="7" class="text-center py-12 text-gray-500"><i class="fa-solid fa-calendar-xmark text-2xl mb-2 opacity-30 block"></i>No appointment requests found.</td></tr>';
       return;
     }
 
@@ -657,17 +659,17 @@
       };
       var actions = '<div class="flex gap-2 flex-wrap items-center" onclick="event.stopPropagation()">';
       if (status === 'PENDING' || status === 'RESCHEDULED') {
-        actions += '<button onclick="openApprove(\'' + id + '\')" class="' + B.approve + '"><i class="fa-solid fa-check text-[10px]"></i>Approve</button>';
-        actions += '<button onclick="openReschedule(\'' + id + '\')" class="' + B.reschedule + '"><i class="fa-solid fa-rotate-right text-[10px]"></i>Reschedule</button>';
-        actions += '<button onclick="openDecline(\'' + id + '\')" class="' + B.decline + '"><i class="fa-solid fa-ban text-[10px]"></i>Decline</button>';
+        actions += '<button onclick="openApprove(\'' + id + '\')" class="' + B.approve + '"><i class="fa-solid fa-check text-[11px]"></i>Approve</button>';
+        actions += '<button onclick="openReschedule(\'' + id + '\')" class="' + B.reschedule + '"><i class="fa-solid fa-rotate-right text-[11px]"></i>Reschedule</button>';
+        actions += '<button onclick="openDecline(\'' + id + '\')" class="' + B.decline + '"><i class="fa-solid fa-ban text-[11px]"></i>Decline</button>';
       } else if (status === 'APPROVED') {
-        actions += '<button onclick="openReschedule(\'' + id + '\')" class="' + B.reschedule + '"><i class="fa-solid fa-rotate-right text-[10px]"></i>Reschedule</button>';
-        actions += '<button onclick="openArchive(\'' + id + '\')" class="' + B.archive + '"><i class="fa-solid fa-box-archive text-[10px]"></i>Archive</button>';
-        actions += '<button onclick="openDelete(\'' + id + '\')" class="' + B.del + '"><i class="fa-solid fa-trash text-[10px]"></i>Delete</button>';
+        actions += '<button onclick="openReschedule(\'' + id + '\')" class="' + B.reschedule + '"><i class="fa-solid fa-rotate-right text-[11px]"></i>Reschedule</button>';
+        actions += '<button onclick="openArchive(\'' + id + '\')" class="' + B.archive + '"><i class="fa-solid fa-box-archive text-[11px]"></i>Archive</button>';
+        actions += '<button onclick="openDelete(\'' + id + '\')" class="' + B.del + '"><i class="fa-solid fa-trash text-[11px]"></i>Delete</button>';
       } else {
         // DECLINED — archive or delete only
-        actions += '<button onclick="openArchive(\'' + id + '\')" class="' + B.archive + '"><i class="fa-solid fa-box-archive text-[10px]"></i>Archive</button>';
-        actions += '<button onclick="openDelete(\'' + id + '\')" class="' + B.del + '"><i class="fa-solid fa-trash text-[10px]"></i>Delete</button>';
+        actions += '<button onclick="openArchive(\'' + id + '\')" class="' + B.archive + '"><i class="fa-solid fa-box-archive text-[11px]"></i>Archive</button>';
+        actions += '<button onclick="openDelete(\'' + id + '\')" class="' + B.del + '"><i class="fa-solid fa-trash text-[11px]"></i>Delete</button>';
       }
       actions += '</div>';
 
@@ -677,11 +679,11 @@
         ? '<div class="text-xs text-blue-500 mt-0.5 italic">' + esc(a.rescheduleNote) + '</div>' : '';
 
       return '<tr class="border-t border-gray-50 hover:bg-blue-50/40 cursor-pointer transition" onclick="openDetails(\'' + id + '\')">' +
-        '<td class="px-4 py-3 font-mono text-xs text-[#1e3a5f] font-semibold whitespace-nowrap">' + esc(refId) + '</td>' +
+        '<td class="px-4 py-3 font-mono text-xs text-navy font-semibold whitespace-nowrap">' + esc(refId) + '</td>' +
         '<td class="px-4 py-3"><div class="font-semibold text-xs text-gray-800">' + esc(a.name || '—') + '</div></td>' +
-        '<td class="px-4 py-3"><div class="text-xs text-gray-700">' + esc(a.contact || '—') + '</div><div class="text-xs text-gray-400 truncate max-w-[160px]">' + esc(a.email || '—') + '</div></td>' +
+        '<td class="px-4 py-3"><div class="text-xs text-gray-700">' + esc(a.contact || '—') + '</div><div class="text-xs text-gray-500 truncate max-w-[160px]">' + esc(a.email || '—') + '</div></td>' +
         '<td class="px-4 py-3 max-w-[180px]"><div class="text-xs text-gray-600 leading-relaxed" title="' + esc(purpose) + '">' + esc(purposeShort) + '</div></td>' +
-        '<td class="px-4 py-3 whitespace-nowrap"><div class="text-xs font-semibold text-gray-800">' + esc(aptDate) + '</div><div class="text-xs text-gray-400">' + esc(aptTime) + '</div></td>' +
+        '<td class="px-4 py-3 whitespace-nowrap"><div class="text-xs font-semibold text-gray-800">' + esc(aptDate) + '</div><div class="text-xs text-gray-500">' + esc(aptTime) + '</div></td>' +
         '<td class="px-4 py-3">' + statusBadge(status) + declineNote + reschedNote + '</td>' +
         '<td class="px-4 py-3">' + (id ? actions : '—') + '</td>' +
         '</tr>';
@@ -731,7 +733,7 @@
     document.getElementById('dEmail').textContent   = a.email   || '—';
     document.getElementById('dDateTime').innerHTML  =
       '<span class="font-semibold">' + esc(a.date || '—') + '</span>' +
-      (a.time ? '<span class="text-gray-400 ml-1.5">' + esc(a.time) + '</span>' : '');
+      (a.time ? '<span class="text-gray-500 ml-1.5">' + esc(a.time) + '</span>' : '');
     document.getElementById('dPurpose').textContent = a.purpose || '—';
     var dDeclineBlock = document.getElementById('dDeclineBlock');
     var dReschedBlock = document.getElementById('dReschedBlock');
@@ -939,7 +941,7 @@
     renderPagination('apt_pagination', apt_currentPage, totalPages, 'apt_goToPage');
 
     if (!total) {
-      document.getElementById('aptTable').innerHTML = '<tr><td colspan="6" class="text-center py-10 text-gray-400">No appointments found.</td></tr>';
+      document.getElementById('aptTable').innerHTML = '<tr><td colspan="6" class="text-center py-10 text-gray-500">No appointments found.</td></tr>';
       return;
     }
 
@@ -955,14 +957,14 @@
       var status   = a.status || 'SCHEDULED';
       var sCls     = status === 'COMPLETED' ? 'bg-green-100 text-green-700' : status === 'CANCELLED' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700';
       return '<tr class="border-t border-gray-50 hover:bg-gray-50 transition">' +
-        '<td class="px-4 py-3 whitespace-nowrap"><div class="font-semibold text-xs text-gray-800">' + esc(aptDate) + '</div><div class="text-xs text-gray-400">' + esc(aptTime) + '</div></td>' +
+        '<td class="px-4 py-3 whitespace-nowrap"><div class="font-semibold text-xs text-gray-800">' + esc(aptDate) + '</div><div class="text-xs text-gray-500">' + esc(aptTime) + '</div></td>' +
         '<td class="px-4 py-3 text-xs font-medium text-gray-800">' + name + '</td>' +
-        '<td class="px-4 py-3 font-mono text-xs text-[#1e3a5f]"><a href="/admin/request-detail.html?id=' + esc(a.requestId || '') + '" class="hover:underline">' + esc(tracking) + '</a></td>' +
+        '<td class="px-4 py-3 font-mono text-xs text-navy"><a href="/admin/request-detail.html?id=' + esc(a.requestId || '') + '" class="hover:underline">' + esc(tracking) + '</a></td>' +
         '<td class="px-4 py-3 text-xs text-gray-600">' + docLabel + '</td>' +
         '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + sCls + '">' + esc(status) + '</span></td>' +
         '<td class="px-4 py-3"><div class="flex gap-2">' +
-          (id && status === 'SCHEDULED' ? '<button onclick="openPickupConfirm(\'' + id + '\',\'COMPLETED\')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm"><i class="fa-solid fa-check text-[10px]"></i>Complete</button>' : '') +
-          (id && status === 'SCHEDULED' ? '<button onclick="openPickupConfirm(\'' + id + '\',\'CANCELLED\')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-red-300 bg-white hover:bg-red-50 text-red-600 transition"><i class="fa-solid fa-ban text-[10px]"></i>Cancel</button>' : '') +
+          (id && status === 'SCHEDULED' ? '<button onclick="openPickupConfirm(\'' + id + '\',\'COMPLETED\')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm"><i class="fa-solid fa-check text-[11px]"></i>Complete</button>' : '') +
+          (id && status === 'SCHEDULED' ? '<button onclick="openPickupConfirm(\'' + id + '\',\'CANCELLED\')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-red-300 bg-white hover:bg-red-50 text-red-600 transition"><i class="fa-solid fa-ban text-[11px]"></i>Cancel</button>' : '') +
         '</div></td></tr>';
     }).join('');
   }
@@ -1011,5 +1013,6 @@
   }
 
 </script>
+<script src="/assets/admin-shell.js"></script>
 </body>
 </html>

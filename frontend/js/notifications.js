@@ -229,7 +229,7 @@
         padding: 0;
         transition: color 0.15s;
       }
-      #notifPanel .notif-mark-all:hover { color: #1d4ed8; text-decoration: underline; }
+      #notifPanel .notif-mark-all:hover { color: #17365c; text-decoration: underline; }
 
       #notifList {
         max-height: 380px;
@@ -396,7 +396,7 @@
         cursor: pointer; color: #6b7280; white-space: nowrap;
         transition: all 0.15s;
       }
-      .nht-tab.nht-active { background: #1e3a5f; border-color: #1e3a5f; color: #fff; }
+      .nht-tab.nht-active { background: #17365c; border-color: #17365c; color: #fff; }
 
       #notifHistList {
         flex: 1; overflow-y: auto; scroll-behavior: smooth;
@@ -447,7 +447,7 @@
         font-size: 12px; color: #3b82f6; font-weight: 600;
         background: none; border: none; cursor: pointer; padding: 0; transition: color 0.15s;
       }
-      #notifViewAll:hover { color: #1d4ed8; text-decoration: underline; }
+      #notifViewAll:hover { color: #17365c; text-decoration: underline; }
     `;
     document.head.appendChild(style);
   }

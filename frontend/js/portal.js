@@ -52,19 +52,19 @@
     var menu    = document.getElementById('mobileMenu');
     if (!menuBtn || !menu || menuBtn._portalBound) return;
     menuBtn._portalBound = true;
-    menuBtn.addEventListener('click', function () {
-      var open = !menu.classList.contains('hidden');
-      menu.classList.toggle('hidden', open);
-      menuBtn.setAttribute('aria-expanded', String(!open));
-    });
-    /* Close on outside click */
+    var icon = menuBtn.querySelector('i');
+    function setOpen(open) {
+      menu.classList.toggle('hidden', !open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (icon) icon.className = 'fa-solid text-lg ' + (open ? 'fa-xmark' : 'fa-bars');
+    }
+    menuBtn.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
     document.addEventListener('click', function (e) {
-      if (!menu.classList.contains('hidden') &&
-          !menu.contains(e.target) &&
-          !menuBtn.contains(e.target)) {
-        menu.classList.add('hidden');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      }
+      if (!menu.contains(e.target) && !menuBtn.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) { setOpen(false); menuBtn.focus(); }
     });
   }
 

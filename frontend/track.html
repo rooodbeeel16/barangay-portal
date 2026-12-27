@@ -6,24 +6,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Track Request — Barangay Sirangan Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared.css">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Public Sans', sans-serif; }
     /* ── Navigation ── */
     .nav-wrap { background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid #e8edf3; transition: box-shadow 0.3s ease; }
     .nav-wrap.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.07); }
     .nav-link { color: #475569; font-size: 0.875rem; font-weight: 500; padding: 0.45rem 0.85rem; border-radius: 8px; transition: color 0.18s ease, background 0.18s ease; }
     .nav-link:hover { color: #0f172a; background: #f1f5f9; }
-    .nav-link.active { color: #1d4ed8; background: #eff6ff; font-weight: 600; }
-    .nav-cta { background: #1d4ed8; color: #fff; font-size: 0.8125rem; font-weight: 600; padding: 0.5rem 1.1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
-    .nav-cta:hover { background: #1e40af; box-shadow: 0 4px 14px rgba(29,78,216,0.32); transform: translateY(-1px); }
+    .nav-link.active { color: #17365c; background: #eff6ff; font-weight: 600; }
+    .nav-cta { background: #17365c; color: #fff; font-size: 0.8125rem; font-weight: 600; padding: 0.5rem 1.1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+    .nav-cta:hover { background: #1e40af; box-shadow: 0 4px 14px rgba(23,54,92,0.32); transform: translateY(-1px); }
     .mobile-nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 10px; font-weight: 500; font-size: 0.9rem; color: #334155; transition: background 0.15s ease, color 0.15s ease; }
     .mobile-nav-link:hover { background: #f1f5f9; color: #0f172a; }
-    .mobile-nav-link.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .mobile-nav-link.active { background: #eff6ff; color: #17365c; font-weight: 600; }
   </style>
+  <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body class="bg-slate-50">
 <nav class="nav-wrap fixed w-full top-0 z-50" id="mainNav">
@@ -32,7 +34,7 @@
       <img src="/assets/logo/sirangan-bg.png" alt="Sirangan Logo" class="w-9 h-9 rounded-full object-cover ring-2 ring-blue-100 group-hover:ring-blue-300 transition">
       <div>
         <div class="font-extrabold text-slate-900 text-sm leading-tight tracking-tight">Barangay Sirangan</div>
-        <div class="text-xs text-slate-400 leading-tight">Sorsogon City</div>
+        <div class="text-xs text-slate-500 leading-tight">Sorsogon City</div>
       </div>
     </a>
     <div class="hidden md:flex items-center gap-0.5">
@@ -52,49 +54,47 @@
   </div>
   <div id="mobileMenu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-5 shadow-lg">
     <div class="space-y-0.5">
-      <a href="/index.html"         class="mobile-nav-link"><i class="fa-solid fa-house w-4 text-slate-400"></i>Home</a>
-      <a href="/about.html"         class="mobile-nav-link"><i class="fa-solid fa-circle-info w-4 text-slate-400"></i>About</a>
-      <a href="/services.html"      class="mobile-nav-link"><i class="fa-solid fa-briefcase w-4 text-slate-400"></i>Services</a>
-      <a href="/announcements.html" class="mobile-nav-link"><i class="fa-solid fa-bullhorn w-4 text-slate-400"></i>Announcements</a>
-      <a href="/appointment.html"   class="mobile-nav-link"><i class="fa-solid fa-calendar-check w-4 text-slate-400"></i>Appointments</a>
-      <a href="/contact.html"       class="mobile-nav-link"><i class="fa-solid fa-phone w-4 text-slate-400"></i>Contact</a>
+      <a href="/index.html"         class="mobile-nav-link"><i class="fa-solid fa-house w-4 text-slate-500"></i>Home</a>
+      <a href="/about.html"         class="mobile-nav-link"><i class="fa-solid fa-circle-info w-4 text-slate-500"></i>About</a>
+      <a href="/services.html"      class="mobile-nav-link"><i class="fa-solid fa-briefcase w-4 text-slate-500"></i>Services</a>
+      <a href="/announcements.html" class="mobile-nav-link"><i class="fa-solid fa-bullhorn w-4 text-slate-500"></i>Announcements</a>
+      <a href="/appointment.html"   class="mobile-nav-link"><i class="fa-solid fa-calendar-check w-4 text-slate-500"></i>Appointments</a>
+      <a href="/contact.html"       class="mobile-nav-link"><i class="fa-solid fa-phone w-4 text-slate-500"></i>Contact</a>
     </div>
     <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
       <a href="/request.html" class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-3 rounded-xl text-sm transition"><i class="fa-solid fa-clipboard-list"></i>Request</a>
-      <a href="/track.html" class="flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl text-sm transition"><i class="fa-solid fa-magnifying-glass"></i>Track</a>
+      <a href="/track.html" class="flex items-center justify-center gap-2 bg-navy hover:bg-navy-dark text-white font-bold py-3 rounded-xl text-sm transition"><i class="fa-solid fa-magnifying-glass"></i>Track</a>
     </div>
   </div>
 </nav>
 
-<section style="background: linear-gradient(160deg, #0c1f3f 0%, #1a3a6e 45%, #1d4ed8 100%); position:relative; overflow:hidden;" class="pt-16 pb-12 text-white">
-  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;mask-image:radial-gradient(ellipse at center,black 40%,transparent 80%);"></div>
-  <div class="relative max-w-3xl mx-auto px-4 text-center pt-8">
-    <div class="inline-flex items-center gap-2 bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[0.7rem] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-5">
-      <i class="fa-solid fa-magnifying-glass text-[10px]"></i> Track Your Request
-    </div>
-    <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Track Your Request</h1>
-    <p class="text-blue-200/80 text-base md:text-lg mb-10 leading-relaxed">Enter your tracking ID and last name, or scan the QR code on your DTS slip.</p>
-    <div class="bg-white rounded-3xl p-6 shadow-2xl">
+<section class="page-head">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6">
+    <h1>Track Your Request</h1>
+    <p>Enter your tracking ID and last name, or scan the QR code on your DTS slip.</p>
+  </div>
+</section>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 mt-6">
+  <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
       <input id="lastNameInput" type="text" autocomplete="family-name" placeholder="Enter your last name" aria-label="Last name" class="w-full mb-3 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm">
-      <div class="flex gap-3 mb-4">
-        <input id="trackingInput" type="text" placeholder="Enter Tracking ID (e.g. TRK-2025-00001)" class="flex-1 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm font-mono">
-        <button id="trackBtn" onclick="trackRequest()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white whitespace-nowrap transition" style="background:linear-gradient(135deg,#0f2044,#1d4ed8)">Track →</button>
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <input id="trackingInput" type="text" placeholder="Tracking ID, e.g. SIR-2026-001" class="w-full sm:flex-1 min-w-0 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm font-mono">
+        <button id="trackBtn" onclick="trackRequest()" class="btn btn-primary-navy">Track</button>
       </div>
       <button id="scanBtn" onclick="toggleScanner()" class="w-full border-2 border-dashed border-slate-200 text-slate-500 py-3 rounded-xl text-sm hover:border-blue-600 hover:text-blue-700 transition flex items-center justify-center gap-2">
         <span><i class="fa-solid fa-qrcode"></i></span> Scan QR Code
       </button>
-    </div>
-  </div>
-</section>
+</div>
 
 <div id="scannerContainer" class="hidden max-w-3xl mx-auto px-4 mt-4">
   <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
     <div class="flex justify-between items-center mb-4">
       <h3 class="font-bold text-slate-800">QR Code Scanner</h3>
-      <button onclick="stopScanner()" class="text-slate-400 hover:text-red-500 text-sm font-semibold">✕ Close</button>
+      <button onclick="stopScanner()" class="text-slate-500 hover:text-red-500 text-sm font-semibold">Close</button>
     </div>
     <div id="qr-reader" class="rounded-2xl overflow-hidden"></div>
-    <p class="text-xs text-slate-400 text-center mt-3">Point your camera at the QR code on your DTS slip</p>
+    <p class="text-xs text-slate-500 text-center mt-3">Point your camera at the QR code on your DTS slip</p>
   </div>
 </div>
 
@@ -108,27 +108,27 @@
     <div class="text-5xl mb-4 text-red-400"><i class="fa-solid fa-circle-xmark"></i></div>
     <h3 class="text-xl font-bold text-red-700 mb-2">Tracking ID Not Found</h3>
     <p class="text-red-600 text-sm mb-4" id="errorMessage">We could not find a request with that tracking ID and last name. Please check and try again.</p>
-    <button onclick="clearResults()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition" style="background:linear-gradient(135deg,#0f2044,#1d4ed8)">Try Again</button>
+    <button onclick="clearResults()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition" style="background:#0f2744">Try Again</button>
   </div>
 
   <div id="resultCard" class="hidden space-y-6">
     <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <div class="text-xs font-bold text-slate-400 uppercase mb-1">Tracking ID</div>
+          <div class="text-xs font-bold text-slate-500 uppercase mb-1">Tracking ID</div>
           <div class="text-2xl font-bold text-slate-800 font-mono" id="resultTrackingId"></div>
         </div>
         <div class="flex gap-2">
-          <button id="downloadSlipBtn" onclick="downloadSlip()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition" style="background:linear-gradient(135deg,#0f2044,#1d4ed8)"><i class="fa-solid fa-download"></i>Download DTS Slip</button>
+          <button id="downloadSlipBtn" onclick="downloadSlip()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition" style="background:#0f2744"><i class="fa-solid fa-download"></i>Download DTS Slip</button>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 p-4 bg-slate-50 rounded-2xl">
-        <div><div class="text-xs font-bold text-slate-400 uppercase mb-1">Resident Name</div><div class="font-semibold text-slate-800 text-sm" id="resultName"></div></div>
-        <div><div class="text-xs font-bold text-slate-400 uppercase mb-1">Document Type</div><div class="font-semibold text-slate-800 text-sm" id="resultDocType"></div></div>
-        <div><div class="text-xs font-bold text-slate-400 uppercase mb-1">Date Submitted</div><div class="font-semibold text-slate-800 text-sm" id="resultDate"></div></div>
+        <div><div class="text-xs font-bold text-slate-500 uppercase mb-1">Resident Name</div><div class="font-semibold text-slate-800 text-sm" id="resultName"></div></div>
+        <div><div class="text-xs font-bold text-slate-500 uppercase mb-1">Document Type</div><div class="font-semibold text-slate-800 text-sm" id="resultDocType"></div></div>
+        <div><div class="text-xs font-bold text-slate-500 uppercase mb-1">Date Submitted</div><div class="font-semibold text-slate-800 text-sm" id="resultDate"></div></div>
       </div>
       <!-- <div class="mb-2">
-        <div class="text-xs font-bold text-slate-400 uppercase mb-1">Purpose</div>
+        <div class="text-xs font-bold text-slate-500 uppercase mb-1">Purpose</div>
         <div class="text-sm text-slate-700" id="resultPurpose"></div>
       </div> -->
     </div>
@@ -169,7 +169,7 @@
           </select>
         </div>
         <div class="sm:col-span-2">
-          <button type="submit" id="apptBtn" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold hover:bg-emerald-700 transition"><i class="fa-solid fa-calendar-days mr-2"></i>Book Appointment</button>
+          <button type="submit" id="apptBtn" class="w-full bg-navy text-white py-3 rounded-xl font-bold hover:bg-navy-dark transition"><i class="fa-solid fa-calendar-days mr-2"></i>Book Appointment</button>
         </div>
       </form>
     </div>
@@ -195,23 +195,23 @@
         <p class="text-slate-400 text-sm leading-relaxed">Serving our community with dedication, transparency, and efficiency through modern digital governance.</p>
       </div>
       <div>
-        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Quick Links</h4>
+        <h4 class="text-xs font-bold text-slate-400 mb-4">Quick Links</h4>
         <nav class="space-y-2 text-sm">
-          <a href="/request.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-clipboard-list w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Request Document</a>
-          <a href="/track.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-magnifying-glass w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Track Request</a>
-          <a href="/announcements.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-bullhorn w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Announcements</a>
-          <a href="/about.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-circle-info w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>About Us</a>
-          <a href="/contact.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-phone w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Contact</a>
+          <a href="/request.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-clipboard-list w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Request Document</a>
+          <a href="/track.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-magnifying-glass w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Track Request</a>
+          <a href="/announcements.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-bullhorn w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Announcements</a>
+          <a href="/about.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-circle-info w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>About Us</a>
+          <a href="/contact.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-phone w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Contact</a>
         </nav>
       </div>
       <div>
-        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Office Info</h4>
+        <h4 class="text-xs font-bold text-slate-400 mb-4">Office Info</h4>
         <div class="text-sm text-slate-400 space-y-3">
           <div>
             <div class="text-white text-xs font-semibold mb-1">Office Hours</div>
             <div>Monday – Friday</div>
             <div>8:00 AM – 5:00 PM</div>
-            <div class="text-xs text-slate-600 mt-1">Closed weekends &amp; holidays</div>
+            <div class="text-xs text-slate-400 mt-1">Closed weekends &amp; holidays</div>
           </div>
           <div>
             <div class="text-white text-xs font-semibold mb-1">Address</div>
@@ -242,14 +242,6 @@
     }, { passive: true });
   })();
   /* ── Mobile menu ── */
-  document.getElementById('mobileMenuBtn').addEventListener('click', function () {
-    var menu = document.getElementById('mobileMenu');
-    var icon = document.getElementById('menuIcon');
-    var open = !menu.classList.contains('hidden');
-    menu.classList.toggle('hidden', open);
-    icon.className = open ? 'fa-solid fa-bars text-lg' : 'fa-solid fa-xmark text-lg';
-    this.setAttribute('aria-expanded', String(!open));
-  });
 
   var currentTrackingId = null;
   var currentLastName = null;
@@ -354,7 +346,7 @@
           '<div class="w-14 h-14 rounded-full flex items-center justify-center text-xl bg-red-500 text-white shadow-lg ring-4 ring-red-100">' +
             '<i class="fa-solid fa-xmark"></i>' +
           '</div>' +
-          '<div class="text-sm mt-2 font-bold text-red-600 tracking-wide">Rejected</div>' +
+          '<div class="text-sm mt-2 font-bold text-red-600">Rejected</div>' +
           '<div class="text-xs text-red-400 mt-0.5">This request has been rejected.</div>' +
         '</div>';
       return;
@@ -366,18 +358,18 @@
       var step = STATUS_STEPS[i];
       var isDone = currentIdx >= i;
       var isCurrent = currentStatus === step;
-      var bgClass = isDone ? 'bg-[#1e3a5f] text-white' : 'bg-gray-100 text-gray-400';
-      var ringClass = isCurrent ? ' ring-2 ring-offset-2 ring-[#1e3a5f]' : '';
+      var bgClass = isDone ? 'bg-[#17365c] text-white' : 'bg-gray-100 text-gray-500';
+      var ringClass = isCurrent ? ' ring-2 ring-offset-2 ring-[#17365c]' : '';
       html += '<div class="flex flex-col items-center flex-shrink-0" style="min-width:56px">';
       html += '<div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold ' + bgClass + ringClass + '">';
       html += isDone ? '<i class="fa-solid fa-check text-xs"></i>' : (i + 1);
       html += '</div>';
-      html += '<div class="text-[10px] mt-1.5 text-center leading-tight px-1 ' +
-        (isCurrent ? 'text-[#1e3a5f] font-bold' : (isDone ? 'text-gray-600 font-medium' : 'text-gray-400')) +
-        '">' + STATUS_LABELS[step] + '</div>';
+      html += '<div class="text-[11px] mt-1.5 text-center leading-tight px-1 ' +
+ (isCurrent ? 'text-navy font-bold' : (isDone ? 'text-gray-600 font-medium' : 'text-gray-500')) +
+ '">' + STATUS_LABELS[step] + '</div>';
       html += '</div>';
       if (i < STATUS_STEPS.length - 1) {
-        html += '<div class="flex-1 h-0.5 mt-[18px] ' + (currentIdx > i ? 'bg-[#1e3a5f]' : 'bg-gray-200') + '"></div>';
+        html += '<div class="flex-1 h-0.5 mt-[18px] ' + (currentIdx > i ? 'bg-navy' : 'bg-gray-200') + '"></div>';
       }
     }
     html += '</div>';
@@ -387,7 +379,7 @@
   function renderTimeline(history) {
     var container = document.getElementById('statusTimeline');
     if (!history || !history.length) {
-      container.innerHTML = '<div class="text-gray-400 text-sm text-center py-4">No status history available.</div>';
+      container.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">No status history available.</div>';
       return;
     }
     var sorted = history.slice().reverse();
@@ -398,13 +390,13 @@
       var isFirst = idx === 0;
       return '<div class="flex gap-4 ' + (isFirst ? '' : 'opacity-70') + '">' +
         '<div class="flex flex-col items-center">' +
-        '<div class="w-8 h-8 rounded-full flex items-center justify-center text-sm ' + (isFirst ? 'bg-[#1e3a5f] text-white' : 'bg-gray-100 text-gray-500') + '">' + icon + '</div>' +
+        '<div class="w-8 h-8 rounded-full flex items-center justify-center text-sm ' + (isFirst ? 'bg-navy text-white' : 'bg-gray-100 text-gray-500') + '">' + icon + '</div>' +
         (idx < sorted.length - 1 ? '<div class="w-0.5 flex-1 bg-gray-200 mt-1"></div>' : '') +
         '</div>' +
         '<div class="pb-5 flex-1">' +
         '<div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">' +
         '<span class="text-xs px-2 py-0.5 rounded-full font-semibold ' + badgeClass + '">' + (STATUS_LABELS[status] || status) + '</span>' +
-        '<span class="text-xs text-gray-400">' + Utils.formatDateTime(entry.timestamp || entry.date || entry.createdAt) + '</span>' +
+        '<span class="text-xs text-gray-500">' + Utils.formatDateTime(entry.timestamp || entry.date || entry.createdAt) + '</span>' +
         '</div>' +
         (entry.staffName ? '<div class="text-xs text-gray-500 mb-1">By: ' + escapeHtml(entry.staffName) + '</div>' : '') +
         (entry.remarks ? '<div class="text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-2">' + escapeHtml(entry.remarks) + '</div>' : '') +

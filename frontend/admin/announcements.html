@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Announcements — Barangay Sirangan Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared.css">
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -17,6 +18,7 @@
     #annDrawer { transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
     #drawerBackdrop { transition: opacity 0.3s ease; }
   </style>
+  <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
 <div class="flex h-screen overflow-hidden">
@@ -29,28 +31,28 @@
         </div>
         <div>
           <div class="font-bold text-sm text-white leading-tight">Brgy. Sirangan</div>
-          <div class="text-[10px] text-blue-300/70 font-medium tracking-wide uppercase mt-0.5">Admin Portal</div>
+          <div class="text-[11px] text-blue-300/70 font-medium mt-0.5">Admin Portal</div>
         </div>
       </div>
     </div>
     <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-      <p class="px-3 pb-1.5 text-[9px] font-bold text-white/25 uppercase tracking-[.12em]">Main</p>
+      <p class="px-3 pb-1.5 text-[11px] font-bold text-white/25">Main</p>
       <a href="/admin/dashboard.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span> Dashboard</a>
       <a href="/admin/requests.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span> Requests</a>
       <a href="/admin/residents.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-users"></i></span> Residents</a>
       <a href="/admin/announcements.html" class="nav-link active"><span class="nav-icon"><i class="fa-solid fa-bullhorn"></i></span> Announcements</a>
       <a href="/admin/appointments.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-calendar-days"></i></span> Appointments</a>
       <a href="/admin/blotter.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-book"></i></span> Blotter</a>
-      <p class="px-3 pt-4 pb-1.5 text-[9px] font-bold text-white/25 uppercase tracking-[.12em]">System</p>
+      <p class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-white/25">System</p>
       <a href="/admin/audit-logs.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-pen-to-square"></i></span> Audit Logs</a>
       <a href="/admin/settings.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-gear"></i></span> Settings</a>
     </nav>
     <div class="px-4 py-3.5 border-t border-white/10">
       <div class="flex items-center gap-2.5 px-1">
-        <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] flex items-center justify-center text-xs font-bold text-white overflow-hidden flex-shrink-0" id="sidebarAvatar">?</div>
+        <div class="w-8 h-8 rounded-lg bg-navy flex items-center justify-center text-xs font-bold text-white overflow-hidden flex-shrink-0" id="sidebarAvatar">?</div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold text-white truncate" id="sidebarName">Loading…</div>
-          <div class="text-[10px] text-white/35 mt-0.5" id="sidebarRole">—</div>
+          <div class="text-[11px] text-white/35 mt-0.5" id="sidebarRole">—</div>
         </div>
         <button onclick="AuthService.logout()" title="Sign out" class="w-6 h-6 flex items-center justify-center text-white/30 hover:text-red-400 transition rounded"><i class="fa-solid fa-right-from-bracket text-xs"></i></button>
       </div>
@@ -60,27 +62,27 @@
     <header class="bg-white/80 backdrop-blur-md border-b border-gray-200/70 px-6 py-3.5 flex justify-between items-center sticky top-0 z-30" style="box-shadow:0 1px 0 rgba(0,0,0,.05)">
       <div class="anim-down" style="animation-delay:.04s">
         <h1 class="text-lg font-bold text-gray-900 leading-tight">Announcements</h1>
-        <p class="text-[11px] text-gray-400 font-medium mt-0.5">Manage public announcements for Barangay Sirangan</p>
+        <p class="text-xs text-gray-500 font-medium mt-0.5">Manage public announcements for Barangay Sirangan</p>
       </div>
       <div class="flex items-center gap-2">
         <div id="notifContainer"></div>
-        <button onclick="openModal()" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-800 transition"><i class="fa-solid fa-plus"></i> New Announcement</button>
+        <button onclick="openModal()" class="inline-flex items-center gap-2 bg-navy text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-navy-dark transition"><i class="fa-solid fa-plus"></i> New Announcement</button>
         <div class="relative" id="profileDropdown">
           <button onclick="toggleProfileDropdown()" class="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-gray-100 transition-all duration-150">
-            <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] text-white flex items-center justify-center text-xs font-bold overflow-hidden flex-shrink-0" id="profileAvatar">?</div>
+            <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center text-xs font-bold overflow-hidden flex-shrink-0" id="profileAvatar">?</div>
             <div class="text-left hidden sm:block">
               <div class="text-xs font-semibold text-gray-800 leading-tight" id="profileName"></div>
-              <div class="text-[10px] text-gray-400" id="profileRoleTag"></div>
+              <div class="text-[11px] text-gray-500" id="profileRoleTag"></div>
             </div>
-            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200" id="profileChevron"></i>
+            <i class="fa-solid fa-chevron-down text-[11px] text-gray-500 transition-transform duration-200" id="profileChevron"></i>
           </button>
           <div id="profileMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl py-2 z-50" style="box-shadow:0 16px 40px -8px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.07)">
             <div class="px-4 py-2.5 border-b border-gray-50 mb-1">
-              <div class="text-[10px] text-gray-400 uppercase tracking-wide font-semibold">Signed in as</div>
+              <div class="text-[11px] text-gray-500 font-semibold">Signed in as</div>
               <div class="text-xs font-semibold text-gray-800 truncate mt-0.5" id="profileMenuEmail"></div>
             </div>
-            <a href="/admin/settings.html" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition admin-only"><i class="fa-solid fa-gear w-4 text-gray-400 text-xs"></i> Settings</a>
-            <a href="/index.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition"><i class="fa-solid fa-house w-4 text-gray-400 text-xs"></i> Barangay Portal</a>
+            <a href="/admin/settings.html" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition admin-only"><i class="fa-solid fa-gear w-4 text-gray-500 text-xs"></i> Settings</a>
+            <a href="/index.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition"><i class="fa-solid fa-house w-4 text-gray-500 text-xs"></i> Barangay Portal</a>
             <div class="border-t border-gray-50 my-1.5"></div>
             <button onclick="AuthService.logout()" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"><i class="fa-solid fa-right-from-bracket w-4 text-xs"></i> Sign Out</button>
           </div>
@@ -124,7 +126,7 @@
 <!-- Right-side Sliding Drawer -->
 <div id="annDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col translate-x-full">
   <!-- Drawer Header -->
-  <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-[#0f2044] to-[#1d4ed8]">
+  <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-navy">
     <div class="flex items-center gap-2">
       <i class="fa-solid fa-bullhorn text-white/80 text-sm"></i>
       <h2 class="font-bold text-white text-base" id="modalTitle">New Announcement</h2>
@@ -139,15 +141,15 @@
     <div class="space-y-5">
       <div>
         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Title <span class="text-red-500">*</span></label>
-        <input type="text" id="annTitle" required placeholder="Announcement title..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] focus:border-transparent">
+        <input type="text" id="annTitle" required placeholder="Announcement title..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy focus:border-transparent">
       </div>
       <div>
         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Content <span class="text-red-500">*</span></label>
-        <textarea id="annContent" rows="6" required placeholder="Write the announcement content here..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] focus:border-transparent resize-none"></textarea>
+        <textarea id="annContent" rows="6" required placeholder="Write the announcement content here..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy focus:border-transparent resize-none"></textarea>
       </div>
       <div>
         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Category</label>
-        <select id="annCategory" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] focus:border-transparent">
+        <select id="annCategory" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy focus:border-transparent">
           <option value="General">General</option>
           <option value="Health">Health</option>
           <option value="Safety">Safety</option>
@@ -157,7 +159,7 @@
       </div>
       <div>
         <label class="block text-sm font-semibold text-gray-700 mb-1.5">Visibility</label>
-        <select id="annPublished" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] focus:border-transparent">
+        <select id="annPublished" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy focus:border-transparent">
           <option value="true">Published — Visible to Public</option>
           <option value="false">Draft — Hidden from Public</option>
         </select>
@@ -168,7 +170,7 @@
   <!-- Drawer Footer -->
   <div class="px-6 py-4 border-t border-gray-100 flex gap-3">
     <button onclick="closeModal()" class="flex-1 border border-gray-300 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-    <button onclick="saveAnnouncement()" id="saveBtn" class="flex-1 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition" style="background:linear-gradient(135deg,#0f2044,#1d4ed8)">Save Announcement</button>
+    <button onclick="saveAnnouncement()" id="saveBtn" class="flex-1 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition" style="background:#0f2744">Save Announcement</button>
   </div>
 </div>
 
@@ -228,7 +230,7 @@
       var data = await get('/announcements/all');
       var items = Array.isArray(data) ? data : (data.announcements || data.data || []);
       if (!items.length) {
-        document.getElementById('annTable').innerHTML = '<tr><td colspan="5" class="text-center py-10 text-gray-400">No announcements yet. Create one!</td></tr>';
+        document.getElementById('annTable').innerHTML = '<tr><td colspan="5" class="text-center py-10 text-gray-500">No announcements yet. Create one!</td></tr>';
         return;
       }
       document.getElementById('annTable').innerHTML = items.map(function(a) {
@@ -236,7 +238,7 @@
         var cat = a.category || 'General';
         var catClass = CAT_COLORS[cat] || 'bg-gray-100 text-gray-600';
         return '<tr class="border-t border-gray-50 hover:bg-gray-50 transition">' +
-          '<td class="px-4 py-3"><div class="font-medium text-gray-800 text-xs">' + esc(a.title) + '</div><div class="text-gray-400 text-xs mt-0.5 line-clamp-1 max-w-xs">' + esc(a.content || '') + '</div></td>' +
+          '<td class="px-4 py-3"><div class="font-medium text-gray-800 text-xs">' + esc(a.title) + '</div><div class="text-gray-500 text-xs mt-0.5 line-clamp-1 max-w-xs">' + esc(a.content || '') + '</div></td>' +
           '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + catClass + '">' + cat + '</span></td>' +
           '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + (a.isPublished || a.published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500') + '">' + (a.isPublished || a.published ? '✓ Published' : 'Draft') + '</span></td>' +
           '<td class="px-4 py-3 text-xs text-gray-500">' + Utils.formatDate(a.createdAt || a.date) + '</td>' +
@@ -332,5 +334,6 @@
   }
 
 </script>
+<script src="/assets/admin-shell.js"></script>
 </body>
 </html>

@@ -6,37 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Request a Document — Barangay Sirangan Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared.css">
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Public Sans', sans-serif; }
     /* ── Navigation ── */
     .nav-wrap { background: rgba(255,255,255,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid #e8edf3; transition: box-shadow 0.3s ease; }
     .nav-wrap.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.07); }
     .nav-link { color: #475569; font-size: 0.875rem; font-weight: 500; padding: 0.45rem 0.85rem; border-radius: 8px; transition: color 0.18s ease, background 0.18s ease; }
     .nav-link:hover { color: #0f172a; background: #f1f5f9; }
-    .nav-link.active { color: #1d4ed8; background: #eff6ff; font-weight: 600; }
-    .nav-cta { background: #1d4ed8; color: #fff; font-size: 0.8125rem; font-weight: 600; padding: 0.5rem 1.1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
-    .nav-cta:hover { background: #1e40af; box-shadow: 0 4px 14px rgba(29,78,216,0.32); transform: translateY(-1px); }
+    .nav-link.active { color: #17365c; background: #eff6ff; font-weight: 600; }
+    .nav-cta { background: #17365c; color: #fff; font-size: 0.8125rem; font-weight: 600; padding: 0.5rem 1.1rem; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+    .nav-cta:hover { background: #1e40af; box-shadow: 0 4px 14px rgba(23,54,92,0.32); transform: translateY(-1px); }
     .mobile-nav-link { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 10px; font-weight: 500; font-size: 0.9rem; color: #334155; transition: background 0.15s ease, color 0.15s ease; }
     .mobile-nav-link:hover { background: #f1f5f9; color: #0f172a; }
-    .mobile-nav-link.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+    .mobile-nav-link.active { background: #eff6ff; color: #17365c; font-weight: 600; }
     /* Field error visibility */
     .field-error { display: none; }
     .field-error.show { display: flex; }
 
-    /* Input icon wrappers */
-    .iw { position: relative; }
-    .iw .fi {
-      position: absolute; left: 13px; top: 50%;
-      transform: translateY(-50%);
-      color: #94a3b8; pointer-events: none; font-size: 13px;
-    }
-    .iw input, .iw select { padding-left: 38px !important; }
-    .taw { position: relative; }
-    .taw .fi { position: absolute; left: 13px; top: 14px; color: #94a3b8; pointer-events: none; font-size: 13px; }
-    .taw textarea { padding-left: 38px !important; }
 
     /* Validity ring colors */
     .f-valid  { border-color: #22c55e !important; box-shadow: 0 0 0 2px rgba(34,197,94,.12); }
@@ -45,9 +35,9 @@
     /* Doc card selected state */
     .doc-card { transition: border-color .18s, box-shadow .18s, background .18s; }
     .doc-card.picked {
-      border-color: #1e3a5f !important;
+      border-color: #17365c !important;
       background: #eff6ff;
-      box-shadow: 0 0 0 3px rgba(30,58,95,.18);
+      box-shadow: 0 0 0 3px rgba(23,54,92,.18);
     }
 
     /* Step circle transitions */
@@ -76,6 +66,7 @@
       background-repeat: no-repeat; background-position: right 12px center;
     }
   </style>
+  <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body class="bg-slate-50">
 
@@ -86,7 +77,7 @@
       <img src="/assets/logo/sirangan-bg.png" alt="Sirangan Logo" class="w-9 h-9 rounded-full object-cover ring-2 ring-blue-100 group-hover:ring-blue-300 transition">
       <div>
         <div class="font-extrabold text-slate-900 text-sm leading-tight tracking-tight">Barangay Sirangan</div>
-        <div class="text-xs text-slate-400 leading-tight">Sorsogon City</div>
+        <div class="text-xs text-slate-500 leading-tight">Sorsogon City</div>
       </div>
     </a>
     <div class="hidden md:flex items-center gap-0.5">
@@ -106,116 +97,97 @@
   </div>
   <div id="mobileMenu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-5 shadow-lg">
     <div class="space-y-0.5">
-      <a href="/index.html"         class="mobile-nav-link"><i class="fa-solid fa-house w-4 text-slate-400"></i>Home</a>
-      <a href="/about.html"         class="mobile-nav-link"><i class="fa-solid fa-circle-info w-4 text-slate-400"></i>About</a>
-      <a href="/services.html"      class="mobile-nav-link"><i class="fa-solid fa-briefcase w-4 text-slate-400"></i>Services</a>
-      <a href="/announcements.html" class="mobile-nav-link"><i class="fa-solid fa-bullhorn w-4 text-slate-400"></i>Announcements</a>
-      <a href="/appointment.html"   class="mobile-nav-link"><i class="fa-solid fa-calendar-check w-4 text-slate-400"></i>Appointments</a>
-      <a href="/contact.html"       class="mobile-nav-link"><i class="fa-solid fa-phone w-4 text-slate-400"></i>Contact</a>
+      <a href="/index.html"         class="mobile-nav-link"><i class="fa-solid fa-house w-4 text-slate-500"></i>Home</a>
+      <a href="/about.html"         class="mobile-nav-link"><i class="fa-solid fa-circle-info w-4 text-slate-500"></i>About</a>
+      <a href="/services.html"      class="mobile-nav-link"><i class="fa-solid fa-briefcase w-4 text-slate-500"></i>Services</a>
+      <a href="/announcements.html" class="mobile-nav-link"><i class="fa-solid fa-bullhorn w-4 text-slate-500"></i>Announcements</a>
+      <a href="/appointment.html"   class="mobile-nav-link"><i class="fa-solid fa-calendar-check w-4 text-slate-500"></i>Appointments</a>
+      <a href="/contact.html"       class="mobile-nav-link"><i class="fa-solid fa-phone w-4 text-slate-500"></i>Contact</a>
     </div>
     <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
       <a href="/request.html" class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold py-3 rounded-xl text-sm transition"><i class="fa-solid fa-clipboard-list"></i>Request</a>
-      <a href="/track.html" class="flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl text-sm transition"><i class="fa-solid fa-magnifying-glass"></i>Track</a>
+      <a href="/track.html" class="flex items-center justify-center gap-2 bg-navy hover:bg-navy-dark text-white font-bold py-3 rounded-xl text-sm transition"><i class="fa-solid fa-magnifying-glass"></i>Track</a>
     </div>
   </div>
 </nav>
 
 <!-- ===== HERO + STEP PROGRESS ===== -->
-<section class="pt-28 pb-12 text-white" style="background:linear-gradient(135deg,#0a1628 0%,#0f2044 40%,#1e3a5f 70%,#1d4ed8 100%)">
-  <div class="max-w-3xl mx-auto px-4 text-center">
-    <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur rounded-full px-4 py-1.5 text-xs font-semibold mb-4 text-blue-200 tracking-wide uppercase">
-      <i class="fa-solid fa-file-circle-plus text-yellow-300"></i> Online Document Request
-    </div>
-    <h1 class="text-3xl md:text-4xl font-bold mb-2">Request a Document</h1>
-    <p class="text-blue-200 text-sm md:text-base mb-8">Fill out the form below to submit your barangay document request.</p>
-
-    <!-- Step Progress -->
-    <div class="flex items-center justify-center max-w-xs mx-auto">
-      <!-- Step 1 -->
-      <div class="flex flex-col items-center gap-1.5" id="step-1-ind">
-        <div id="step-1-circle" class="sc w-9 h-9 rounded-full bg-yellow-400 text-gray-900 font-bold text-sm flex items-center justify-center shadow-md ring-2 ring-yellow-300/40">1</div>
-        <span id="step-1-label" class="text-xs font-semibold text-yellow-300 hidden sm:block whitespace-nowrap">Select Doc</span>
-      </div>
-      <div class="flex-1 h-0.5 mx-2 mb-4 bg-white/20 rounded" id="conn1"></div>
-      <!-- Step 2 -->
-      <div class="flex flex-col items-center gap-1.5" id="step-2-ind">
-        <div id="step-2-circle" class="sc w-9 h-9 rounded-full bg-white/15 text-white/50 font-bold text-sm flex items-center justify-center">2</div>
-        <span id="step-2-label" class="text-xs text-blue-300 hidden sm:block whitespace-nowrap">Personal Info</span>
-      </div>
-      <div class="flex-1 h-0.5 mx-2 mb-4 bg-white/20 rounded" id="conn2"></div>
-      <!-- Step 3 -->
-      <div class="flex flex-col items-center gap-1.5" id="step-3-ind">
-        <div id="step-3-circle" class="sc w-9 h-9 rounded-full bg-white/15 text-white/50 font-bold text-sm flex items-center justify-center">3</div>
-        <span id="step-3-label" class="text-xs text-blue-300 hidden sm:block whitespace-nowrap">Review & Submit</span>
-      </div>
-    </div>
+<section class="page-head">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6">
+    <h1>Request a Document</h1>
+    <p>Fill out the form below to submit your barangay document request.</p>
   </div>
 </section>
 
 <!-- ===== MAIN CONTENT ===== -->
-<div class="max-w-3xl mx-auto px-4 py-8">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+
+    <div class="mb-6"><ol class="stepper" aria-label="Progress">
+      <li class="step" data-state="active" aria-current="step" id="reqStep1">1. Document</li>
+      <li class="step" id="reqStep2">2. Your details</li>
+      <li class="step" id="reqStep3">3. Review</li>
+    </ol></div>
 
   <!-- ====== STEP 1: Select Document ====== -->
   <div id="step1" class="step-in">
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-5">
       <div class="flex items-center gap-3 mb-1">
-        <div class="w-8 h-8 rounded-full bg-[#1e3a5f] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</div>
         <div>
-          <h2 class="text-lg font-bold text-[#1e3a5f]">Select Document Type</h2>
-          <p class="text-gray-400 text-xs">Choose the document you need.</p>
+          <h2 class="text-lg font-bold text-navy">Select Document Type</h2>
+          <p class="text-gray-500 text-xs">Choose the document you need.</p>
         </div>
       </div>
       <hr class="my-4 border-gray-100">
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="docCards">
 
-        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-[#1e3a5f] w-full bg-white" data-type="BARANGAY_CLEARANCE" onclick="selectDoc(this)">
-          <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-file-lines text-blue-600 text-lg"></i>
+        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-navy w-full bg-white" data-type="BARANGAY_CLEARANCE" onclick="selectDoc(this)">
+          <div class="w-11 h-11 rounded-xl bg-navy-soft flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-file-lines text-navy text-lg"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-[#1e3a5f] text-sm">Barangay Clearance</div>
+            <div class="font-bold text-navy text-sm">Barangay Clearance</div>
             <div class="text-xs text-gray-500 mt-0.5">1–2 days processing</div>
           </div>
         </button>
 
-        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-[#1e3a5f] w-full bg-white" data-type="CERTIFICATE_OF_RESIDENCY" onclick="selectDoc(this)">
-          <div class="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-house text-green-600 text-lg"></i>
+        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-navy w-full bg-white" data-type="CERTIFICATE_OF_RESIDENCY" onclick="selectDoc(this)">
+          <div class="w-11 h-11 rounded-xl bg-navy-soft flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-house text-navy text-lg"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-[#1e3a5f] text-sm">Certificate of Residency</div>
+            <div class="font-bold text-navy text-sm">Certificate of Residency</div>
             <div class="text-xs text-gray-500 mt-0.5">1–2 days processing</div>
           </div>
         </button>
 
-        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-[#1e3a5f] w-full bg-white" data-type="CERTIFICATE_OF_INDIGENCY" onclick="selectDoc(this)">
-          <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-handshake text-purple-600 text-lg"></i>
+        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-navy w-full bg-white" data-type="CERTIFICATE_OF_INDIGENCY" onclick="selectDoc(this)">
+          <div class="w-11 h-11 rounded-xl bg-navy-soft flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-handshake text-navy text-lg"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-[#1e3a5f] text-sm">Certificate of Indigency</div>
+            <div class="font-bold text-navy text-sm">Certificate of Indigency</div>
             <div class="text-xs text-gray-500 mt-0.5">1–2 days processing</div>
           </div>
         </button>
 
-        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-[#1e3a5f] w-full bg-white" data-type="BUSINESS_PERMIT_ENDORSEMENT" onclick="selectDoc(this)">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-building text-amber-600 text-lg"></i>
+        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-navy w-full bg-white" data-type="BUSINESS_PERMIT_ENDORSEMENT" onclick="selectDoc(this)">
+          <div class="w-11 h-11 rounded-xl bg-navy-soft flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-building text-navy text-lg"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-[#1e3a5f] text-sm">Barangay Business Permit</div>
+            <div class="font-bold text-navy text-sm">Barangay Business Permit</div>
             <div class="text-xs text-gray-500 mt-0.5">2–3 days processing</div>
           </div>
         </button>
 
-        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-[#1e3a5f] w-full bg-white sm:col-span-2" data-type="INCIDENT_REPORT" onclick="selectDoc(this)">
-          <div class="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
-            <i class="fa-solid fa-pen-to-square text-red-500 text-lg"></i>
+        <button type="button" class="doc-card border-2 border-gray-200 rounded-2xl p-4 text-left flex items-start gap-3 hover:border-navy w-full bg-white sm:col-span-2" data-type="INCIDENT_REPORT" onclick="selectDoc(this)">
+          <div class="w-11 h-11 rounded-xl bg-navy-soft flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-pen-to-square text-navy text-lg"></i>
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-[#1e3a5f] text-sm">Incident Report</div>
+            <div class="font-bold text-navy text-sm">Incident Report</div>
             <div class="text-xs text-gray-500 mt-0.5">1–2 days processing</div>
           </div>
         </button>
@@ -229,7 +201,7 @@
     </div>
 
     <div class="flex justify-end">
-      <button type="button" onclick="goToStep2()" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-900 active:bg-blue-950 transition shadow-md focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/50">
+      <button type="button" onclick="goToStep2()" class="inline-flex items-center gap-2 bg-navy text-white px-8 py-3 rounded-xl font-bold hover:bg-navy-dark active:bg-blue-950 transition shadow-md focus:outline-none focus:ring-2 focus:ring-navy/50">
         Next: Personal Info <i class="fa-solid fa-arrow-right text-sm"></i>
       </button>
     </div>
@@ -240,24 +212,23 @@
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-5">
       <div class="flex items-center gap-3 mb-1">
-        <div class="w-8 h-8 rounded-full bg-[#1e3a5f] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</div>
         <div>
-          <h2 class="text-lg font-bold text-[#1e3a5f]">Personal Information</h2>
-          <p class="text-gray-400 text-xs">Fields marked <span class="text-red-500">*</span> are required.</p>
+          <h2 class="text-lg font-bold text-navy">Personal Information</h2>
+          <p class="text-gray-500 text-xs">Fields marked <span class="text-red-500">*</span> are required.</p>
         </div>
       </div>
-      <hr class="my-4 border-gray-100">
+      
 
-      <!-- Full Name -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-user mr-1.5"></i>Full Name</p>
+      <div class="form-section">
+        <h3>Full Name</h3>
+        <div class="form-body">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
 
         <div>
           <label for="firstName" class="block text-sm font-semibold text-gray-700 mb-1.5">First Name <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-user fi"></i>
+          <div class="relative">
             <input type="text" id="firstName" autocomplete="given-name"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="Juan"
               oninput="vf('firstName')" onblur="vf('firstName')">
           </div>
@@ -268,20 +239,18 @@
 
         <div>
           <label for="middleName" class="block text-sm font-semibold text-gray-700 mb-1.5">Middle Name</label>
-          <div class="iw">
-            <i class="fa-solid fa-user fi"></i>
+          <div class="relative">
             <input type="text" id="middleName" autocomplete="additional-name"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="(optional)">
           </div>
         </div>
 
         <div>
           <label for="lastName" class="block text-sm font-semibold text-gray-700 mb-1.5">Last Name <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-user fi"></i>
+          <div class="relative">
             <input type="text" id="lastName" autocomplete="family-name"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="Dela Cruz"
               oninput="vf('lastName')" onblur="vf('lastName')">
           </div>
@@ -292,24 +261,24 @@
 
       </div>
       <div class="mb-5 max-w-xs">
-        <label for="suffix" class="block text-sm font-semibold text-gray-700 mb-1.5">Suffix <span class="text-gray-400 font-normal text-xs">(optional)</span></label>
+        <label for="suffix" class="block text-sm font-semibold text-gray-700 mb-1.5">Suffix <span class="text-gray-500 font-normal text-xs">(optional)</span></label>
         <input type="text" id="suffix" autocomplete="honorific-suffix"
-          class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+          class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
           placeholder="Jr., Sr., III">
       </div>
+        </div>
+      </div>
 
-      <hr class="my-4 border-gray-100">
-
-      <!-- Personal Details -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-id-card mr-1.5"></i>Personal Details</p>
+      <div class="form-section">
+        <h3>Personal Details</h3>
+        <div class="form-body">
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-5">
 
         <div>
           <label for="birthdate" class="block text-sm font-semibold text-gray-700 mb-1.5">Birthdate <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-calendar-days fi"></i>
+          <div class="relative">
             <input type="date" id="birthdate"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               onchange="calcAge(); vf('birthdate')" onblur="vf('birthdate')">
           </div>
           <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="birthdate-err">
@@ -319,20 +288,18 @@
 
         <div>
           <label for="age" class="block text-sm font-semibold text-gray-700 mb-1.5">Age</label>
-          <div class="iw">
-            <i class="fa-solid fa-hashtag fi"></i>
+          <div class="relative">
             <input type="number" id="age" readonly
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-sm text-gray-400 cursor-not-allowed"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-sm text-gray-500 cursor-not-allowed"
               placeholder="Auto-calculated">
           </div>
         </div>
 
         <div>
           <label for="gender" class="block text-sm font-semibold text-gray-700 mb-1.5">Gender <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-venus-mars fi"></i>
+          <div class="relative">
             <select id="gender"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition bg-white"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white"
               onchange="vf('gender')" onblur="vf('gender')">
               <option value="">Select gender</option>
               <option value="Male">Male</option>
@@ -347,10 +314,9 @@
 
         <div>
           <label for="civilStatus" class="block text-sm font-semibold text-gray-700 mb-1.5">Civil Status <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-heart fi"></i>
+          <div class="relative">
             <select id="civilStatus"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition bg-white"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white"
               onchange="vf('civilStatus')" onblur="vf('civilStatus')">
               <option value="">Select status</option>
               <option value="Single">Single</option>
@@ -366,10 +332,9 @@
 
         <div>
           <label for="purok" class="block text-sm font-semibold text-gray-700 mb-1.5">Purok / Sitio <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-location-dot fi"></i>
+          <div class="relative">
             <input type="text" id="purok"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="e.g. Purok 1"
               oninput="vf('purok')" onblur="vf('purok')">
           </div>
@@ -379,29 +344,28 @@
         </div>
 
         <div>
-          <label for="streetAddress" class="block text-sm font-semibold text-gray-700 mb-1.5">Street Address <span class="text-gray-400 font-normal text-xs">(optional)</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-road fi"></i>
+          <label for="streetAddress" class="block text-sm font-semibold text-gray-700 mb-1.5">Street Address <span class="text-gray-500 font-normal text-xs">(optional)</span></label>
+          <div class="relative">
             <input type="text" id="streetAddress"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="Street name (optional)">
           </div>
         </div>
 
       </div>
+        </div>
+      </div>
 
-      <hr class="my-4 border-gray-100">
-
-      <!-- Contact -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-address-book mr-1.5"></i>Contact Details</p>
+      <div class="form-section">
+        <h3>Contact Details</h3>
+        <div class="form-body">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
 
         <div>
           <label for="contactNumber" class="block text-sm font-semibold text-gray-700 mb-1.5">Contact Number <span class="text-red-500">*</span></label>
-          <div class="iw">
-            <i class="fa-solid fa-phone fi"></i>
+          <div class="relative">
             <input type="tel" id="contactNumber" autocomplete="tel"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="09XX-XXX-XXXX"
               oninput="vf('contactNumber')" onblur="vf('contactNumber')">
           </div>
@@ -413,12 +377,11 @@
         <div>
           <label for="emailAddress" class="block text-sm font-semibold text-gray-700 mb-1.5">
             Email Address <span class="text-red-500">*</span>
-            <span class="text-gray-400 font-normal text-xs">(for notifications)</span>
+            <span class="text-gray-500 font-normal text-xs">(for notifications)</span>
           </label>
-          <div class="iw">
-            <i class="fa-solid fa-envelope fi"></i>
+          <div class="relative">
             <input type="email" id="emailAddress" autocomplete="email"
-              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition"
+              class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
               placeholder="your@email.com"
               oninput="vf('emailAddress')" onblur="vf('emailAddress')">
           </div>
@@ -428,17 +391,17 @@
         </div>
 
       </div>
+        </div>
+      </div>
 
-      <hr class="my-4 border-gray-100">
-
-      <!-- Purpose -->
-      <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3"><i class="fa-solid fa-clipboard mr-1.5"></i>Purpose of Request</p>
+      <div class="form-section">
+        <h3>Purpose of Request</h3>
+        <div class="form-body">
       <div>
         <label for="purpose" class="block text-sm font-semibold text-gray-700 mb-1.5">Purpose <span class="text-red-500">*</span></label>
-        <div class="taw">
-          <i class="fa-solid fa-pen-line fi"></i>
+        <div class="relative">
           <textarea id="purpose" rows="4" maxlength="300"
-            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/25 focus:border-[#1e3a5f] text-sm transition resize-none"
+            class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition resize-none"
             placeholder="State your purpose (e.g. For employment, scholarship application, bank loan, etc.)"
             oninput="updateCounter(); vf('purpose')" onblur="vf('purpose')"></textarea>
         </div>
@@ -446,7 +409,9 @@
           <p class="field-error items-center gap-1 text-red-500 text-xs" id="purpose-err">
             <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Purpose must be at least 5 characters.</span>
           </p>
-          <span id="purposeCounter" class="text-xs text-gray-400 ml-auto whitespace-nowrap">0 / 300</span>
+          <span id="purposeCounter" class="text-xs text-gray-500 ml-auto whitespace-nowrap">0 / 300</span>
+        </div>
+      </div>
         </div>
       </div>
 
@@ -456,7 +421,7 @@
       </div>
     </div>
 
-    <div class="flex flex-wrap justify-between items-center gap-3">
+    <div class="step-actions">
       <button type="button" onclick="goToStep(1)" class="inline-flex items-center gap-2 border border-gray-300 text-gray-600 px-6 py-2.5 rounded-xl font-semibold hover:bg-gray-50 active:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-gray-300">
         <i class="fa-solid fa-arrow-left text-sm"></i> Back
       </button>
@@ -464,7 +429,7 @@
         <button type="button" onclick="clearForm()" class="inline-flex items-center gap-2 border border-gray-300 text-gray-500 px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-gray-50 hover:text-gray-700 transition focus:outline-none focus:ring-2 focus:ring-gray-300">
           <i class="fa-solid fa-rotate-left text-xs"></i> Clear
         </button>
-        <button type="button" onclick="goToStep3()" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-8 py-2.5 rounded-xl font-bold hover:bg-blue-900 active:bg-blue-950 transition shadow-md focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]/50">
+        <button type="button" onclick="goToStep3()" class="inline-flex items-center gap-2 bg-navy text-white px-8 py-2.5 rounded-xl font-bold hover:bg-navy-dark active:bg-blue-950 transition shadow-md focus:outline-none focus:ring-2 focus:ring-navy/50">
           Review Request <i class="fa-solid fa-arrow-right text-sm"></i>
         </button>
       </div>
@@ -476,57 +441,56 @@
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-5">
       <div class="flex items-center gap-3 mb-1">
-        <div class="w-8 h-8 rounded-full bg-[#1e3a5f] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">3</div>
         <div>
-          <h2 class="text-lg font-bold text-[#1e3a5f]">Review Your Request</h2>
-          <p class="text-gray-400 text-xs">Please verify all details before submitting.</p>
+          <h2 class="text-lg font-bold text-navy">Review Your Request</h2>
+          <p class="text-gray-500 text-xs">Please verify all details before submitting.</p>
         </div>
       </div>
       <hr class="my-4 border-gray-100">
 
       <!-- Document banner -->
       <div class="flex items-center gap-3 bg-blue-50 border border-blue-100 rounded-xl p-4 mb-5">
-        <div class="w-10 h-10 rounded-xl bg-[#1e3a5f] text-white flex items-center justify-center flex-shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center flex-shrink-0">
           <i class="fa-solid fa-file-lines"></i>
         </div>
         <div>
-          <div class="text-xs font-semibold text-blue-400 uppercase tracking-wide">Document Requested</div>
-          <div class="font-bold text-[#1e3a5f]" id="rev-doctype"></div>
+          <div class="text-xs font-semibold text-blue-400">Document Requested</div>
+          <div class="font-bold text-navy" id="rev-doctype"></div>
         </div>
       </div>
 
       <!-- Summary grid -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Full Name</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Full Name</div>
           <div class="font-semibold text-gray-800 break-words" id="rev-name"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Birthdate / Age</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Birthdate / Age</div>
           <div class="font-semibold text-gray-800" id="rev-age"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Gender</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Gender</div>
           <div class="font-semibold text-gray-800" id="rev-gender"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Civil Status</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Civil Status</div>
           <div class="font-semibold text-gray-800" id="rev-civil"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Purok / Sitio</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Purok / Sitio</div>
           <div class="font-semibold text-gray-800" id="rev-purok"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Contact</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Contact</div>
           <div class="font-semibold text-gray-800" id="rev-contact"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3 col-span-2 sm:col-span-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Email</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Email</div>
           <div class="font-semibold text-gray-800 break-all" id="rev-email"></div>
         </div>
         <div class="bg-gray-50 rounded-xl p-3 col-span-2 sm:col-span-3">
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Purpose</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Purpose</div>
           <div class="font-semibold text-gray-800" id="rev-purpose"></div>
         </div>
       </div>
@@ -535,7 +499,7 @@
     <!-- Certification -->
     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-4">
       <label class="flex items-start gap-3 cursor-pointer">
-        <input type="checkbox" id="certifyCheck" class="mt-0.5 w-4 h-4 accent-[#1e3a5f] flex-shrink-0" onchange="updateSubmitBtn()">
+        <input type="checkbox" id="certifyCheck" class="mt-0.5 w-4 h-4 accent-[#17365c] flex-shrink-0" onchange="updateSubmitBtn()">
         <span class="text-sm text-amber-900 leading-relaxed">
           I hereby certify that the information provided above is <strong>true and correct</strong> to the best of my knowledge.
           I understand that providing false information is punishable by law.
@@ -558,10 +522,10 @@
         <i class="fa-solid fa-arrow-left text-sm"></i> Back
       </button>
       <button id="submitBtn" type="button" onclick="submitRequest()" disabled
-        class="inline-flex items-center gap-2 bg-green-600 text-white px-8 py-3 rounded-xl font-bold transition shadow-md
-               disabled:opacity-50 disabled:cursor-not-allowed
-               hover:bg-green-700 active:bg-green-800
-               focus:outline-none focus:ring-2 focus:ring-green-500/50">
+        class="inline-flex items-center gap-2 bg-navy text-white px-8 py-3 rounded-xl font-bold transition shadow-md
+ disabled:opacity-50 disabled:cursor-not-allowed
+ hover:bg-navy-dark active:bg-green-800
+ focus:outline-none focus:ring-2 focus:ring-green-500/50">
         <i class="fa-solid fa-circle-check" id="submitBtnIcon"></i>
         <span id="submitBtnText">Submit Request</span>
       </button>
@@ -571,7 +535,7 @@
   <!-- ====== SUCCESS CARD ====== -->
   <div id="successCard" class="hidden step-in">
 
-    <div class="bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl p-8 mb-5 text-center text-white shadow-lg">
+    <div class="bg-navy rounded-2xl p-8 mb-5 text-center text-white shadow-lg">
       <div class="suc-icon text-6xl mb-4 block">
         <i class="fa-solid fa-circle-check"></i>
       </div>
@@ -580,9 +544,9 @@
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-5 text-center">
-      <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Your Tracking ID</div>
-      <div class="text-3xl sm:text-4xl font-bold text-[#1e3a5f] font-mono mb-2 break-all" id="successTrackingId"></div>
-      <button type="button" onclick="copyTrackingId()" class="inline-flex items-center gap-1.5 text-[#1e3a5f] text-sm font-semibold hover:text-blue-700 transition mb-6">
+      <div class="text-xs font-bold text-gray-500 mb-2">Your Tracking ID</div>
+      <div class="text-3xl sm:text-4xl font-bold text-navy font-mono mb-2 break-all" id="successTrackingId"></div>
+      <button type="button" onclick="copyTrackingId()" class="inline-flex items-center gap-1.5 text-navy text-sm font-semibold hover:text-blue-700 transition mb-6">
         <i class="fa-solid fa-copy"></i> Copy to clipboard
       </button>
 
@@ -590,19 +554,19 @@
 
       <div class="grid grid-cols-2 gap-3 text-sm text-left bg-gray-50 rounded-xl p-4 mb-4">
         <div>
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Document Type</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Document Type</div>
           <div class="font-semibold text-gray-800" id="suc-doctype"></div>
         </div>
         <div>
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Resident Name</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Resident Name</div>
           <div class="font-semibold text-gray-800" id="suc-name"></div>
         </div>
         <div>
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Purpose</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Purpose</div>
           <div class="font-semibold text-gray-800" id="suc-purpose"></div>
         </div>
         <div>
-          <div class="text-xs text-gray-400 uppercase font-semibold mb-0.5">Status</div>
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Status</div>
           <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
             <i class="fa-solid fa-clock"></i> <span id="suc-status">Pending</span>
           </div>
@@ -615,10 +579,10 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
-        <button id="printSlipBtn" type="button" onclick="printSlip()" class="inline-flex items-center justify-center gap-2 bg-[#1e3a5f] text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-900 transition">
+        <button id="printSlipBtn" type="button" onclick="printSlip()" class="inline-flex items-center justify-center gap-2 bg-navy text-white px-6 py-3 rounded-xl font-semibold hover:bg-navy-dark transition">
           <i class="fa-solid fa-print"></i> Print DTS Slip
         </button>
-        <a id="trackLink" href="#" class="inline-flex items-center justify-center gap-2 bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+        <a id="trackLink" href="#" class="inline-flex items-center justify-center gap-2 bg-navy text-white px-6 py-3 rounded-xl font-semibold hover:bg-navy-dark transition">
           <i class="fa-solid fa-magnifying-glass"></i> Track This Request
         </a>
         <a href="/request.html" class="inline-flex items-center justify-center gap-2 border border-gray-300 text-gray-700 px-6 py-3 rounded-xl font-semibold hover:bg-gray-50 transition">
@@ -645,23 +609,23 @@
         <p class="text-slate-400 text-sm leading-relaxed">Serving our community with dedication, transparency, and efficiency through modern digital governance.</p>
       </div>
       <div>
-        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Quick Links</h4>
+        <h4 class="text-xs font-bold text-slate-400 mb-4">Quick Links</h4>
         <nav class="space-y-2 text-sm">
-          <a href="/request.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-clipboard-list w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Request Document</a>
-          <a href="/track.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-magnifying-glass w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Track Request</a>
-          <a href="/announcements.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-bullhorn w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Announcements</a>
-          <a href="/about.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-circle-info w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>About Us</a>
-          <a href="/contact.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-phone w-4 text-slate-600 group-hover:text-amber-400 transition text-xs"></i>Contact</a>
+          <a href="/request.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-clipboard-list w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Request Document</a>
+          <a href="/track.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-magnifying-glass w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Track Request</a>
+          <a href="/announcements.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-bullhorn w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Announcements</a>
+          <a href="/about.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-circle-info w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>About Us</a>
+          <a href="/contact.html" class="flex items-center gap-2.5 text-slate-400 hover:text-white transition group"><i class="fa-solid fa-phone w-4 text-slate-400 group-hover:text-amber-400 transition text-xs"></i>Contact</a>
         </nav>
       </div>
       <div>
-        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Office Info</h4>
+        <h4 class="text-xs font-bold text-slate-400 mb-4">Office Info</h4>
         <div class="text-sm text-slate-400 space-y-3">
           <div>
             <div class="text-white text-xs font-semibold mb-1">Office Hours</div>
             <div>Monday – Friday</div>
             <div>8:00 AM – 5:00 PM</div>
-            <div class="text-xs text-slate-600 mt-1">Closed weekends &amp; holidays</div>
+            <div class="text-xs text-slate-400 mt-1">Closed weekends &amp; holidays</div>
           </div>
           <div>
             <div class="text-white text-xs font-semibold mb-1">Address</div>
@@ -689,14 +653,6 @@
     }, { passive: true });
   })();
   /* ── Mobile nav ── */
-  document.getElementById('mobileMenuBtn').addEventListener('click', function () {
-    var menu = document.getElementById('mobileMenu');
-    var icon = document.getElementById('menuIcon');
-    var open = !menu.classList.contains('hidden');
-    menu.classList.toggle('hidden', open);
-    icon.className = open ? 'fa-solid fa-bars text-lg' : 'fa-solid fa-xmark text-lg';
-    this.setAttribute('aria-expanded', String(!open));
-  });
 
   /* ── State ── */
   var selectedDocType = null;
@@ -790,7 +746,7 @@
     var len = document.getElementById('purpose').value.length;
     var el = document.getElementById('purposeCounter');
     el.textContent = len + ' / 300';
-    el.className = 'text-xs ml-auto whitespace-nowrap ' + (len >= 300 ? 'text-red-500 font-semibold' : len >= 250 ? 'text-orange-500' : 'text-gray-400');
+    el.className = 'text-xs ml-auto whitespace-nowrap ' + (len >= 300 ? 'text-red-500 font-semibold' : len >= 250 ? 'text-orange-500' : 'text-gray-500');
   }
 
   /* ---- Submit button state ---- */
@@ -811,31 +767,11 @@
   }
 
   function updateStepIndicators(n) {
-    var connColors = { done: 'bg-green-400', todo: 'bg-white/20' };
     for (var i = 1; i <= 3; i++) {
-      var circle = document.getElementById('step-' + i + '-circle');
-      var label  = document.getElementById('step-' + i + '-label');
-      if (!circle) continue;
-      circle.className = 'sc w-9 h-9 rounded-full font-bold text-sm flex items-center justify-center';
-      if (i < n) {
-        circle.classList.add('bg-green-500','text-white','shadow-md');
-        circle.innerHTML = '<i class="fa-solid fa-check text-xs"></i>';
-        if (label) label.className = 'text-xs font-semibold text-green-300 hidden sm:block whitespace-nowrap';
-      } else if (i === n) {
-        circle.classList.add('bg-yellow-400','text-gray-900','shadow-md','ring-2','ring-yellow-300/40');
-        circle.textContent = i;
-        if (label) label.className = 'text-xs font-semibold text-yellow-300 hidden sm:block whitespace-nowrap';
-      } else {
-        circle.classList.add('bg-white/15','text-white/50');
-        circle.textContent = i;
-        if (label) label.className = 'text-xs text-blue-300 hidden sm:block whitespace-nowrap';
-      }
+      var step = document.getElementById('reqStep' + i);
+      step.dataset.state = i < n ? 'done' : i === n ? 'active' : 'todo';
+      if (i === n) step.setAttribute('aria-current', 'step'); else step.removeAttribute('aria-current');
     }
-    // connector colors
-    if (document.getElementById('conn1'))
-      document.getElementById('conn1').className = 'flex-1 h-0.5 mx-2 mb-4 rounded ' + (n > 1 ? 'bg-green-400' : 'bg-white/20');
-    if (document.getElementById('conn2'))
-      document.getElementById('conn2').className = 'flex-1 h-0.5 mx-2 mb-4 rounded ' + (n > 2 ? 'bg-green-400' : 'bg-white/20');
   }
 
   function goToStep2() {

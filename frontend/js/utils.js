@@ -66,7 +66,7 @@ const Utils = {
     }
     /* Fallback for admin pages (no portal.js) */
     const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
-    const colors = { success: 'linear-gradient(135deg,#059669,#10b981)', error: 'linear-gradient(135deg,#dc2626,#ef4444)', warning: 'linear-gradient(135deg,#d97706,#f59e0b)', info: 'linear-gradient(135deg,#1e3a5f,#2563eb)' };
+    const colors = { success: '#13663d', error: '#b3202f', warning: '#b45309', info: '#17365c' };
     let container = document.getElementById('toastContainer');
     if (!container) {
       container = document.createElement('div');

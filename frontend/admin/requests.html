@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manage Requests — Barangay Sirangan Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/shared.css">
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -18,6 +19,7 @@
   <style>
     /* Page-specific overrides — shared styles in admin.css */
   </style>
+  <link rel="stylesheet" href="/assets/ui.css">
 </head>
 <body>
 <div class="flex h-screen overflow-hidden">
@@ -30,28 +32,28 @@
         </div>
         <div>
           <div class="font-bold text-sm text-white leading-tight">Brgy. Sirangan</div>
-          <div class="text-[10px] text-blue-300/70 font-medium tracking-wide uppercase mt-0.5">Admin Portal</div>
+          <div class="text-[11px] text-blue-300/70 font-medium mt-0.5">Admin Portal</div>
         </div>
       </div>
     </div>
     <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-      <p class="px-3 pb-1.5 text-[9px] font-bold text-white/25 uppercase tracking-[.12em]">Main</p>
+      <p class="px-3 pb-1.5 text-[11px] font-bold text-white/25">Main</p>
       <a href="/admin/dashboard.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span> Dashboard</a>
       <a href="/admin/requests.html" class="nav-link active"><span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span> Requests</a>
       <a href="/admin/residents.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-users"></i></span> Residents</a>
       <a href="/admin/announcements.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-bullhorn"></i></span> Announcements</a>
       <a href="/admin/appointments.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-calendar-days"></i></span> Appointments</a>
       <a href="/admin/blotter.html" class="nav-link"><span class="nav-icon"><i class="fa-solid fa-book"></i></span> Blotter</a>
-      <p class="px-3 pt-4 pb-1.5 text-[9px] font-bold text-white/25 uppercase tracking-[.12em]">System</p>
+      <p class="px-3 pt-4 pb-1.5 text-[11px] font-bold text-white/25">System</p>
       <a href="/admin/audit-logs.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-pen-to-square"></i></span> Audit Logs</a>
       <a href="/admin/settings.html" class="nav-link admin-only"><span class="nav-icon"><i class="fa-solid fa-gear"></i></span> Settings</a>
     </nav>
     <div class="px-4 py-3.5 border-t border-white/10">
       <div class="flex items-center gap-2.5 px-1">
-        <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] flex items-center justify-center text-xs font-bold text-white overflow-hidden flex-shrink-0" id="sidebarAvatar">?</div>
+        <div class="w-8 h-8 rounded-lg bg-navy flex items-center justify-center text-xs font-bold text-white overflow-hidden flex-shrink-0" id="sidebarAvatar">?</div>
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold text-white truncate" id="sidebarName">Loading…</div>
-          <div class="text-[10px] text-white/35 mt-0.5" id="sidebarRole">—</div>
+          <div class="text-[11px] text-white/35 mt-0.5" id="sidebarRole">—</div>
         </div>
         <button onclick="AuthService.logout()" title="Sign out" class="w-6 h-6 flex items-center justify-center text-white/30 hover:text-red-400 transition rounded"><i class="fa-solid fa-right-from-bracket text-xs"></i></button>
       </div>
@@ -61,27 +63,27 @@
     <header class="bg-white/80 backdrop-blur-md border-b border-gray-200/70 px-6 py-3.5 flex justify-between items-center sticky top-0 z-30" style="box-shadow:0 1px 0 rgba(0,0,0,.05)">
       <div class="anim-down" style="animation-delay:.04s">
         <h1 class="text-lg font-bold text-gray-900 leading-tight">Manage Requests</h1>
-        <p class="text-[11px] text-gray-400 font-medium mt-0.5">View, filter, and update document requests</p>
+        <p class="text-xs text-gray-500 font-medium mt-0.5">View, filter, and update document requests</p>
       </div>
       <div class="flex items-center gap-2">
         <div id="notifContainer"></div>
-        <button onclick="openWalkInDrawer()" class="inline-flex items-center gap-2 bg-[#1e3a5f] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-800 transition"><i class="fa-solid fa-person-walking"></i> Walk-in Entry</button>
+        <button onclick="openWalkInDrawer()" class="inline-flex items-center gap-2 bg-navy text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-navy-dark transition"><i class="fa-solid fa-person-walking"></i> Walk-in Entry</button>
         <div class="relative" id="profileDropdown">
           <button onclick="toggleProfileDropdown()" class="flex items-center gap-2.5 rounded-xl px-2.5 py-1.5 hover:bg-gray-100 transition-all duration-150">
-            <div class="w-8 h-8 rounded-lg bg-[#1e3a5f] text-white flex items-center justify-center text-xs font-bold overflow-hidden flex-shrink-0" id="profileAvatar">?</div>
+            <div class="w-8 h-8 rounded-lg bg-navy text-white flex items-center justify-center text-xs font-bold overflow-hidden flex-shrink-0" id="profileAvatar">?</div>
             <div class="text-left hidden sm:block">
               <div class="text-xs font-semibold text-gray-800 leading-tight" id="profileName"></div>
-              <div class="text-[10px] text-gray-400" id="profileRoleTag"></div>
+              <div class="text-[11px] text-gray-500" id="profileRoleTag"></div>
             </div>
-            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200" id="profileChevron"></i>
+            <i class="fa-solid fa-chevron-down text-[11px] text-gray-500 transition-transform duration-200" id="profileChevron"></i>
           </button>
           <div id="profileMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl py-2 z-50" style="box-shadow:0 16px 40px -8px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.07)">
             <div class="px-4 py-2.5 border-b border-gray-50 mb-1">
-              <div class="text-[10px] text-gray-400 uppercase tracking-wide font-semibold">Signed in as</div>
+              <div class="text-[11px] text-gray-500 font-semibold">Signed in as</div>
               <div class="text-xs font-semibold text-gray-800 truncate mt-0.5" id="profileMenuEmail"></div>
             </div>
-            <a href="/admin/settings.html" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition admin-only"><i class="fa-solid fa-gear w-4 text-gray-400 text-xs"></i> Settings</a>
-            <a href="/index.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition"><i class="fa-solid fa-house w-4 text-gray-400 text-xs"></i> Barangay Portal</a>
+            <a href="/admin/settings.html" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition admin-only"><i class="fa-solid fa-gear w-4 text-gray-500 text-xs"></i> Settings</a>
+            <a href="/index.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 mx-1.5 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition"><i class="fa-solid fa-house w-4 text-gray-500 text-xs"></i> Barangay Portal</a>
             <div class="border-t border-gray-50 my-1.5"></div>
             <button onclick="AuthService.logout()" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition"><i class="fa-solid fa-right-from-bracket w-4 text-xs"></i> Sign Out</button>
           </div>
@@ -91,7 +93,7 @@
     <div class="p-6 space-y-5 flex-1">
       <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-5">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-          <select id="filterStatus" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <select id="filterStatus" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
             <option value="">All Statuses</option>
             <option value="PENDING">Pending</option>
             <option value="FOR_SIGNATURE">For Signature</option>
@@ -99,7 +101,7 @@
             <option value="RELEASED">Released</option>
             <option value="REJECTED">Rejected</option>
           </select>
-          <select id="filterDocType" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <select id="filterDocType" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
             <option value="">All Document Types</option>
             <option value="BARANGAY_CLEARANCE">Barangay Clearance</option>
             <option value="CERTIFICATE_OF_RESIDENCY">Certificate of Residency</option>
@@ -107,8 +109,8 @@
             <option value="BUSINESS_PERMIT_ENDORSEMENT">Business Permit Endorsement</option>
             <option value="INCIDENT_REPORT">Incident Report</option>
           </select>
-          <input type="text" id="filterSearch" placeholder="Search by name or tracking ID..." class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
-          <button onclick="applyFilters()" class="bg-[#1e3a5f] text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-800 transition">Apply Filters</button>
+          <input type="text" id="filterSearch" placeholder="Search by name or tracking ID..." class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+          <button onclick="applyFilters()" class="bg-navy text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-navy-dark transition">Apply Filters</button>
         </div>
         <!-- <div id="bulkBar" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center gap-3">
           <span class="text-sm font-semibold text-blue-700" id="bulkCount">0 selected</span>
@@ -119,7 +121,7 @@
             <option value="READY_FOR_RELEASE">Ready for Release</option>
             <option value="RELEASED">Released</option>
           </select>
-          <button onclick="bulkUpdateStatus()" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">Apply</button>
+          <button onclick="bulkUpdateStatus()" class="bg-navy text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-navy-dark transition">Apply</button>
           <button onclick="clearSelection()" class="text-blue-500 text-sm hover:underline ml-auto">Clear</button>
         </div> -->
       </div>
@@ -164,7 +166,7 @@
 <div id="wiOverlay" onclick="closeWalkInDrawer()" class="fixed inset-0 bg-black/40 z-50 hidden transition-opacity"></div>
 
 <!-- Walk-in Drawer Panel -->
-<div id="wiDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out" style="font-family:'Inter',sans-serif">
+<div id="wiDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 flex flex-col transform translate-x-full transition-transform duration-300 ease-in-out" style="font-family:'Public Sans',sans-serif">
   <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-[#0b1929] flex-shrink-0">
     <div>
       <h2 class="text-base font-bold text-white"><i class="fa-solid fa-person-walking mr-2 text-amber-400"></i>Walk-in Request Entry</h2>
@@ -180,14 +182,14 @@
       <h3 class="text-xl font-bold text-green-700">Walk-in Request Submitted!</h3>
     </div>
     <div class="text-center bg-gray-50 rounded-2xl p-6 mb-5 border border-gray-100">
-      <div class="text-xs font-bold text-gray-400 uppercase mb-1">Tracking ID</div>
-      <div class="text-3xl font-bold text-[#1e3a5f] font-mono mb-3" id="wiReceiptTrackingId"></div>
+      <div class="text-xs font-bold text-gray-500 uppercase mb-1">Tracking ID</div>
+      <div class="text-3xl font-bold text-navy font-mono mb-3" id="wiReceiptTrackingId"></div>
       <div id="wiReceiptQr" class="flex justify-center mb-3"></div>
       <div class="text-sm font-semibold text-gray-700" id="wiReceiptName"></div>
       <div class="text-sm text-gray-500 mt-0.5" id="wiReceiptDoc"></div>
     </div>
     <div class="flex gap-3 justify-center">
-      <button onclick="wiPrintReceipt()" class="bg-[#1e3a5f] text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-blue-800 transition"><i class="fa-solid fa-print mr-1"></i>Print DTS Slip</button>
+      <button onclick="wiPrintReceipt()" class="bg-navy text-white px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-navy-dark transition"><i class="fa-solid fa-print mr-1"></i>Print DTS Slip</button>
       <button onclick="wiResetForm()" class="border border-gray-300 text-gray-700 px-6 py-2.5 rounded-xl font-semibold text-sm hover:bg-gray-50 transition">+ New Entry</button>
     </div>
   </div>
@@ -197,32 +199,32 @@
     <div class="mb-5">
       <label class="block text-sm font-semibold text-gray-700 mb-2">Document Type <span class="text-red-500">*</span></label>
       <div class="grid grid-cols-3 gap-2" id="wiDocCards">
-        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-[#1e3a5f] transition text-center text-xs" data-type="BARANGAY_CLEARANCE" onclick="selectWiDoc(this)"><i class="fa-solid fa-file-lines text-blue-600 text-lg mb-1 block"></i>Clearance</div>
-        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-[#1e3a5f] transition text-center text-xs" data-type="CERTIFICATE_OF_RESIDENCY" onclick="selectWiDoc(this)"><i class="fa-solid fa-house text-green-600 text-lg mb-1 block"></i>Residency</div>
-        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-[#1e3a5f] transition text-center text-xs" data-type="CERTIFICATE_OF_INDIGENCY" onclick="selectWiDoc(this)"><i class="fa-solid fa-handshake text-purple-600 text-lg mb-1 block"></i>Indigency</div>
-        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-[#1e3a5f] transition text-center text-xs" data-type="BUSINESS_PERMIT_ENDORSEMENT" onclick="selectWiDoc(this)"><i class="fa-solid fa-building text-yellow-600 text-lg mb-1 block"></i>Business Permit</div>
-        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-[#1e3a5f] transition text-center text-xs" data-type="INCIDENT_REPORT" onclick="selectWiDoc(this)"><i class="fa-solid fa-pen-to-square text-red-500 text-lg mb-1 block"></i>Incident Report</div>
+        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-navy transition text-center text-xs" data-type="BARANGAY_CLEARANCE" onclick="selectWiDoc(this)"><i class="fa-solid fa-file-lines text-blue-600 text-lg mb-1 block"></i>Clearance</div>
+        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-navy transition text-center text-xs" data-type="CERTIFICATE_OF_RESIDENCY" onclick="selectWiDoc(this)"><i class="fa-solid fa-house text-green-600 text-lg mb-1 block"></i>Residency</div>
+        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-navy transition text-center text-xs" data-type="CERTIFICATE_OF_INDIGENCY" onclick="selectWiDoc(this)"><i class="fa-solid fa-handshake text-purple-600 text-lg mb-1 block"></i>Indigency</div>
+        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-navy transition text-center text-xs" data-type="BUSINESS_PERMIT_ENDORSEMENT" onclick="selectWiDoc(this)"><i class="fa-solid fa-building text-yellow-600 text-lg mb-1 block"></i>Business Permit</div>
+        <div class="wi-doc border-2 border-gray-200 rounded-xl p-3 cursor-pointer hover:border-navy transition text-center text-xs" data-type="INCIDENT_REPORT" onclick="selectWiDoc(this)"><i class="fa-solid fa-pen-to-square text-red-500 text-lg mb-1 block"></i>Incident Report</div>
       </div>
     </div>
     <div class="grid grid-cols-1 gap-3">
       <div class="grid grid-cols-3 gap-3">
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">First Name <span class="text-red-500">*</span></label>
-          <input type="text" id="wi_firstName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="text" id="wi_firstName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Middle Name</label>
-          <input type="text" id="wi_middleName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="text" id="wi_middleName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Last Name <span class="text-red-500">*</span></label>
-          <input type="text" id="wi_lastName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="text" id="wi_lastName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
       </div>
       <div class="grid grid-cols-3 gap-3">
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Birthdate <span class="text-red-500">*</span></label>
-          <input type="date" id="wi_birthdate" onchange="wiCalcAge()" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="date" id="wi_birthdate" onchange="wiCalcAge()" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Age</label>
@@ -230,7 +232,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Gender <span class="text-red-500">*</span></label>
-          <select id="wi_gender" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <select id="wi_gender" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
             <option value="">Select</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
@@ -241,7 +243,7 @@
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Civil Status <span class="text-red-500">*</span></label>
-          <select id="wi_civilStatus" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <select id="wi_civilStatus" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
             <option value="">Select</option>
             <option value="Single">Single</option>
             <option value="Married">Married</option>
@@ -251,22 +253,22 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Purok / Sitio <span class="text-red-500">*</span></label>
-          <input type="text" id="wi_purok" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="text" id="wi_purok" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Contact Number</label>
-          <input type="tel" id="wi_contactNumber" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="tel" id="wi_contactNumber" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">Email (optional)</label>
-          <input type="email" id="wi_email" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+          <input type="email" id="wi_email" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
       </div>
       <div>
         <label class="block text-xs font-semibold text-gray-700 mb-1">Purpose of Request <span class="text-red-500">*</span></label>
-        <textarea id="wi_purpose" rows="3" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] resize-none"></textarea>
+        <textarea id="wi_purpose" rows="3" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy resize-none"></textarea>
       </div>
     </div>
     <div id="wiError" class="hidden mt-3 text-red-500 text-sm font-medium"></div>
@@ -274,7 +276,7 @@
 
   <!-- Footer -->
   <div id="wiFormFooter" class="px-6 py-4 border-t border-gray-100 flex-shrink-0">
-    <button onclick="submitWalkIn()" id="wiSubmitBtn" class="w-full bg-[#1e3a5f] text-white py-3 rounded-xl font-bold hover:bg-blue-800 transition text-sm"><i class="fa-solid fa-circle-check mr-2"></i>Submit Walk-in Request</button>
+    <button onclick="submitWalkIn()" id="wiSubmitBtn" class="w-full bg-navy text-white py-3 rounded-xl font-bold hover:bg-navy-dark transition text-sm"><i class="fa-solid fa-circle-check mr-2"></i>Submit Walk-in Request</button>
   </div>
 </div>
 
@@ -376,7 +378,7 @@
     document.getElementById('prevBtn').disabled = currentPage <= 1;
     document.getElementById('nextBtn').disabled = start + pageSize >= total;
     if (!page.length) {
-      document.getElementById('requestsTableBody').innerHTML = '<tr><td colspan="7" class="px-4 py-10 text-center text-gray-400">No requests found.</td></tr>';
+      document.getElementById('requestsTableBody').innerHTML = '<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">No requests found.</td></tr>';
       return;
     }
     document.getElementById('requestsTableBody').innerHTML = page.map(function(r) {
@@ -387,7 +389,7 @@
       var statusLabel = Utils.getStatusLabel(r.status || 'PENDING');
       var isChecked = selectedIds.has(id);
       return '<tr class="border-t border-gray-50 hover:bg-blue-50 transition cursor-pointer ' + (isChecked ? 'bg-blue-50' : '') + '" onclick="window.location.href=\'/admin/request-detail.html?id=' + id + '\'">' +
-        '<td class="px-4 py-3 font-mono text-xs text-[#1e3a5f] font-semibold whitespace-nowrap">' + esc(r.trackingId || 'N/A') + '</td>' +
+        '<td class="px-4 py-3 font-mono text-xs text-navy font-semibold whitespace-nowrap">' + esc(r.trackingId || 'N/A') + '</td>' +
         '<td class="px-4 py-3 font-medium text-gray-800 text-xs">' + esc(name) + (r.isWalkIn ? ' <span class="text-xs bg-orange-100 text-orange-600 px-1.5 rounded">Walk-in</span>' : '') + '</td>' +
         '<td class="px-4 py-3 text-gray-600 text-xs">' + docLabel + '</td>' +
         '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + statusClass + '">' + statusLabel + '</span></td>' +
@@ -476,10 +478,10 @@
 
   function selectWiDoc(el) {
     document.querySelectorAll('#wiDocCards .wi-doc').forEach(function(c) {
-      c.classList.remove('border-[#1e3a5f]', 'bg-blue-50');
+      c.classList.remove('border-[#17365c]', 'bg-blue-50');
       c.classList.add('border-gray-200');
     });
-    el.classList.add('border-[#1e3a5f]', 'bg-blue-50');
+    el.classList.add('border-[#17365c]', 'bg-blue-50');
     el.classList.remove('border-gray-200');
     wiSelectedDocType = el.dataset.type;
   }
@@ -547,7 +549,7 @@
   function wiResetForm() {
     wiSelectedDocType = null; wiLastTrackingId = null;
     document.querySelectorAll('#wiDocCards .wi-doc').forEach(function(c) {
-      c.classList.remove('border-[#1e3a5f]', 'bg-blue-50'); c.classList.add('border-gray-200');
+      c.classList.remove('border-[#17365c]', 'bg-blue-50'); c.classList.add('border-gray-200');
     });
     document.querySelectorAll('#wiFormPanel input:not([readonly]), #wiFormPanel textarea, #wiFormPanel select').forEach(function(i) { i.value = ''; });
     document.getElementById('wiReceiptQr').innerHTML = '';
@@ -557,5 +559,6 @@
     document.getElementById('wiReceiptPanel').classList.add('hidden');
   }
 </script>
+<script src="/assets/admin-shell.js"></script>
 </body>
 </html>
