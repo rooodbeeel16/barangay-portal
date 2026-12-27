@@ -1,6 +1,26 @@
-/* admin-shell.js — turns the fixed admin sidebar into a drawer below 1024px. */
+/* admin-shell.js — theme switch, phone drawer and phone-friendly tables for admin pages. */
 (function () {
   var sidebar = document.querySelector('aside');
+
+  // Light / dark switch: above the user block in the sidebar, floating on the login page
+  if (window.AdminTheme) {
+    var theme = document.createElement('button');
+    theme.type = 'button';
+    theme.className = 'theme-toggle';
+    theme.setAttribute('role', 'switch');
+    theme.innerHTML = '<i class="fa-solid" aria-hidden="true"></i><span>Dark mode</span><span class="theme-track" aria-hidden="true"></span>';
+    var sync = function () {
+      var dark = window.AdminTheme.isDark();
+      theme.setAttribute('aria-checked', String(dark));
+      theme.querySelector('i').className = 'fa-solid ' + (dark ? 'fa-moon' : 'fa-sun');
+    };
+    theme.addEventListener('click', window.AdminTheme.toggle);
+    document.addEventListener('themechange', sync);
+    sync();
+    if (sidebar) sidebar.insertBefore(theme, sidebar.lastElementChild);
+    else document.body.appendChild(theme);
+  }
+
   var header = document.querySelector('main > header');
   if (!sidebar || !header) return;
 
@@ -47,4 +67,40 @@
     parent.insertBefore(box, table);
     box.appendChild(table);
   });
+
+  // On phones each row is shown as a card, so every cell needs its column name
+  function makeCards(table) {
+    var heads = table.querySelectorAll('thead th');
+    var body = table.tBodies[0];
+    if (!heads.length || !body) return;
+    var labels = Array.prototype.map.call(heads, function (th) { return th.textContent.trim(); });
+    table.classList.add('cards');
+    var label = function () {
+      Array.prototype.forEach.call(body.rows, function (row) {
+        var titled = false;
+        Array.prototype.forEach.call(row.cells, function (cell, i) {
+          if (cell.colSpan > 1) return;
+          var name = labels[i] || '';
+          cell.setAttribute('data-label', name);
+          var actions = /^(actions?)?$/i.test(name) && !!cell.querySelector('button, a');
+          cell.classList.toggle('cell-actions', actions);
+          // The first named column heads the card
+          var title = !titled && !actions && name !== '';
+          cell.classList.toggle('cell-title', title);
+          if (title) titled = true;
+        });
+      });
+    };
+    label();
+    new MutationObserver(label).observe(body, { childList: true });
+  }
+  document.querySelectorAll('main table').forEach(makeCards);
+
+  // The resident popup builds its request table after it opens
+  var popupTable = document.getElementById('residentModalRequests');
+  if (popupTable) {
+    new MutationObserver(function () {
+      popupTable.querySelectorAll('table:not(.cards)').forEach(makeCards);
+    }).observe(popupTable, { childList: true });
+  }
 })();

@@ -1,0 +1,41 @@
+/* =====================================================
+   motion.css — page transitions and entrances, every page.
+   All fills are "backwards" so nothing keeps a transform
+   afterwards (that would trap fixed modals inside it).
+   ===================================================== */
+
+/* Cross-fade between pages; the navigation stays still */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 160ms ease both vt-out; }
+::view-transition-new(root) { animation: 260ms cubic-bezier(.16, 1, .3, 1) both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in  { from { opacity: 0; } }
+#mainNav { view-transition-name: site-nav; }
+@media (min-width: 1024px) { .admin-sidebar-el { view-transition-name: admin-sidebar; } }
+
+@keyframes rise-in  { from { opacity: 0; transform: translateY(12px); } }
+@keyframes drop-in  { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(24px); } }
+
+/* Page content settles in, top to bottom */
+main > header ~ div > *,
+.page-head > div > *,
+.home-hero > div > *,
+body.login-page #mainCard {
+  animation: rise-in .45s cubic-bezier(.16, 1, .3, 1) backwards;
+}
+main > header ~ div > :nth-child(2), .page-head > div > :nth-child(2), .home-hero > div > :nth-child(2) { animation-delay: .06s; }
+main > header ~ div > :nth-child(3), .page-head > div > :nth-child(3), .home-hero > div > :nth-child(3) { animation-delay: .12s; }
+main > header ~ div > :nth-child(n+4), .page-head > div > :nth-child(n+4), .home-hero > div > :nth-child(n+4) { animation-delay: .18s; }
+
+#mobileMenu:not(.hidden),
+#profileMenu:not(.hidden) { animation: drop-in .2s cubic-bezier(.16, 1, .3, 1) backwards; }
+#residentModal:not(.hidden) > div,
+.modal-overlay:not(.hidden) > .modal-box { animation: sheet-up .3s cubic-bezier(.16, 1, .3, 1) backwards; }
+
+/* Press feedback */
+button:not(:disabled):active, a.nav-cta:active, .admin-btn:active { transform: scale(.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

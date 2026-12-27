@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-themed>
 <head>
   <meta charset="UTF-8">
   <link rel="icon" type="image/png" href="assets/logo/sirangan-bg.png">
@@ -71,6 +71,8 @@
 
   </style>
   <link rel="stylesheet" href="/assets/ui.css">
+  <link rel="stylesheet" href="/assets/motion.css">
+  <link rel="stylesheet" href="/assets/site-dark.css">
 </head>
 <body class="bg-slate-50 antialiased">
 
@@ -98,6 +100,9 @@
       <a href="/contact.html"       class="nav-link">Contact</a>
     </div>
 
+    <div class="flex items-center gap-2">
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+
     <!-- Desktop CTA -->
     <div class="hidden md:flex items-center gap-2">
       <a href="/request.html" class="nav-cta">
@@ -110,6 +115,7 @@
             class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 transition text-slate-600">
       <i class="fa-solid fa-bars text-lg" id="menuIcon"></i>
     </button>
+    </div>
   </div>
 
   <!-- Mobile menu panel -->
