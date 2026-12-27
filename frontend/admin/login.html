@@ -228,7 +228,7 @@
 
         } catch (_) {}
 
-        window.location.href = '/admin/dashboard.html';
+        window.location.replace('/admin/dashboard.html');
       }
 
     });
@@ -259,7 +259,7 @@
 
     try {
       await AuthService.login(email, password);
-      window.location.href = '/admin/dashboard.html';
+      window.location.replace('/admin/dashboard.html');
 
     } catch (err) {
 

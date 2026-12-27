@@ -14,6 +14,17 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
 
+// Stay signed in only until the browser is closed (Firebase's default is forever)
+if (typeof firebase !== 'undefined' && firebase.auth) {
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function () {});
+}
+
+// Back/Forward can restore an admin page from memory, still looking signed in.
+// Reloading makes it check the login again.
+window.addEventListener('pageshow', function (e) {
+  if (e.persisted && window.location.pathname.includes('/admin/')) window.location.reload();
+});
+
 const AuthService = {
   async login(email, password) {
     const userCred = await firebase.auth().signInWithEmailAndPassword(email, password);
@@ -42,7 +53,7 @@ const AuthService = {
     await firebase.auth().signOut();
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
-    window.location.href = '/admin/login.html';
+    window.location.replace('/admin/login.html');
   },
 
   getCurrentUser() {
