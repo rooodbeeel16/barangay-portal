@@ -302,7 +302,7 @@
               '<div class="flex items-center justify-end gap-1.5">' +
               '<button class="btn-action ' + (isActive ? 'btn-deactivate' : 'btn-activate') + '" onclick="toggleStaff(\'' + escHtml(s.uid) + '\',' + isActive + ',this)" title="' + (isActive ? 'Deactivate' : 'Activate') + '">' +
               '<i class="fa-solid ' + (isActive ? 'fa-ban' : 'fa-check') + ' text-[10px]"></i> ' + (isActive ? 'Deactivate' : 'Activate') + '</button>' +
-              '<button class="btn-action btn-delete" onclick="deleteStaff(\'' + escHtml(s.uid) + '\',\'' + escHtml(s.displayName||s.email) + '\',this)" title="Delete"><i class="fa-solid fa-trash text-[10px]"></i> Delete</button>' +
+              '<button class="btn-action btn-delete" data-name="' + escHtml(s.displayName||s.email) + '" onclick="deleteStaff(\'' + escHtml(s.uid) + '\',this.dataset.name,this)" title="Delete"><i class="fa-solid fa-trash text-[10px]"></i> Delete</button>' +
               '</div>'
             ) +
           '</td>';

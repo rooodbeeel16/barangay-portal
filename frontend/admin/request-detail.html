@@ -179,7 +179,7 @@
 
   toastr.options = { positionClass: 'toast-top-right', timeOut: 3500, progressBar: true, closeButton: true };
 
-  function esc(s) { return !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function esc(s) { return !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
   function printDtsSlip() {
     if (currentRequest && currentRequest.id) window.open('/api/pdf/dts-slip/' + currentRequest.id, '_blank');
@@ -265,7 +265,7 @@
       infoCell('Document Type', DOC_LABELS[data.documentType] || data.documentType || 'N/A') +
       infoCell('Date Submitted', Utils.formatDateTime(data.createdAt || data.submittedAt)) +
       infoCell('Walk-in', data.isWalkIn ? 'Yes' : 'No') +
-      infoCell('Current Status', '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + statusClass + '">' + (STATUS_LABELS[data.status] || data.status) + '</span>') +
+      infoCell('Current Status', '<span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + statusClass + '">' + (STATUS_LABELS[data.status] || data.status) + '</span>', true) +
       '</div>' +
       '<div class="mt-4"><div class="text-xs font-bold text-gray-400 uppercase mb-1">Purpose</div><div class="text-sm text-gray-700 bg-gray-50 rounded-xl p-3">' + esc(data.purpose) + '</div></div>' +
       '</div>' +
@@ -357,8 +357,8 @@
     fitPreviewFrame();
   }
 
-  function infoCell(label, value) {
-    return '<div><div class="text-xs font-bold text-gray-400 uppercase mb-0.5">' + label + '</div><div class="font-medium text-gray-800">' + (typeof value === 'string' && value.startsWith('<') ? value : esc(value)) + '</div></div>';
+  function infoCell(label, value, isHtml) {
+    return '<div><div class="text-xs font-bold text-gray-400 uppercase mb-0.5">' + label + '</div><div class="font-medium text-gray-800">' + (isHtml ? value : esc(value)) + '</div></div>';
   }
 
   function selectStatus(el, val) {

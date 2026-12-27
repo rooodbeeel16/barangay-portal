@@ -525,7 +525,7 @@
   function cap(str) { return str ? str.charAt(0).toUpperCase()+str.slice(1) : ''; }
 
   // ── Helpers ──────────────────────────────────────────────────────────
-  function esc(s) { return !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function esc(s) { return !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
   var DOC_LABELS = {
     BARANGAY_CLEARANCE:'Clearance', CERTIFICATE_OF_RESIDENCY:'Residency',
