@@ -283,3 +283,29 @@ html.dark .status-option-card:not([aria-selected="true"]) { border-color: var(--
 @media (min-width: 640px) {
   table:has(> #recentRequestsBody) :is(th, td) { padding-left: 10px; padding-right: 10px; }
 }
+
+/* ── Page header on phones ─────────────────────────────
+   Row 1: menu, title, notifications, profile.
+   Row 2: the page's own buttons, full width. */
+@media (max-width: 767px) {
+  body.has-admin-shell main > header { display: flex; align-items: center; column-gap: 8px; row-gap: 0; }
+  body.has-admin-shell main > header div:has(> #profileDropdown),
+  body.has-admin-shell main > header > div:has(> div > #profileDropdown) { display: contents; }
+  body.has-admin-shell main > header.sticky div:has(> h1) { flex: 1 1 0; min-width: 0; }
+  /* Detail pages: the back link shrinks to its arrow */
+  body.has-admin-shell main > header.sticky > a { flex: none; font-size: 0; justify-content: center; width: 28px; min-height: 40px; }
+  body.has-admin-shell main > header #notifContainer { order: 1; }
+  body.has-admin-shell main > header #profileDropdown { order: 2; }
+  body.has-admin-shell main > header #profileDropdown > button { gap: 6px; padding-left: 4px; padding-right: 4px; }
+  /* Forces the line break before the page's buttons */
+  body.has-admin-shell main > header::after { content: ''; order: 3; flex-basis: 100%; }
+  body.has-admin-shell main > header div:has(> #profileDropdown) > :not(#notifContainer, #profileDropdown) {
+    order: 4; flex: 1 1 140px; justify-content: center; text-align: center; min-height: 40px; margin-top: 10px;
+  }
+  body.has-admin-shell main > header div:has(> #profileDropdown) > :empty:not(#notifContainer) { display: none; }
+}
+
+/* No arrow beside the profile on phones and tablets; tapping the profile still opens the menu */
+@media (max-width: 1023px) {
+  #profileChevron { display: none; }
+}

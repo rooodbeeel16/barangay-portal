@@ -169,3 +169,11 @@ function confirmDialog(options) {
     }).observe(popupTable, { childList: true });
   }
 })();
+
+// A profile photo that fails to load is replaced by the user's initial
+document.addEventListener('error', function (e) {
+  var box = e.target.tagName === 'IMG' && e.target.closest('#profileAvatar, #sidebarAvatar');
+  if (!box) return;
+  var name = document.getElementById('profileName') || document.getElementById('sidebarName');
+  box.textContent = ((name && name.textContent.trim()) || '?').charAt(0).toUpperCase();
+}, true);
