@@ -207,12 +207,19 @@
           const token = await user.getIdToken(true);
           const idTokenResult = await user.getIdTokenResult();
 
+          if (!['admin', 'staff'].includes(idTokenResult.claims.role)) {
+            await firebase.auth().signOut();
+            alreadyChecking = false;
+            showLoading(false);
+            return;
+          }
+
           localStorage.setItem('authToken', token);
           localStorage.setItem('user', JSON.stringify({
             uid: user.uid,
             email: user.email,
             name: user.displayName || user.email,
-            role: idTokenResult.claims.role || 'staff',
+            role: idTokenResult.claims.role,
           }));
 
         } catch (_) {}

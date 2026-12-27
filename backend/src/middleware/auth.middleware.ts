@@ -19,11 +19,16 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
 
   const token = authHeader.split('Bearer ')[1];
   try {
-    const decoded = await auth().verifyIdToken(token);
+    // checkRevoked: deactivated and deleted accounts lose access immediately
+    const decoded = await auth().verifyIdToken(token, true);
+    if (decoded.role !== 'admin' && decoded.role !== 'staff') {
+      res.status(403).json({ error: 'Forbidden: This account has no staff role' });
+      return;
+    }
     req.user = {
       uid: decoded.uid,
       email: decoded.email || '',
-      role: decoded.role || 'staff',
+      role: decoded.role,
       name: decoded.name || decoded.email || 'Staff',
     };
     next();

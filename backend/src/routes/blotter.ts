@@ -39,6 +39,12 @@ const CreateBlotterSchema = z.object({
   blotterBookPage: z.string().max(50).optional(),
 });
 
+const UpdateBlotterSchema = CreateBlotterSchema.extend({
+  resolutionNotes: z.string().max(3000),
+  settlementTerms: z.string().max(3000),
+  escalationReason: z.string().max(1000),
+}).partial();
+
 const UpdateStatusSchema = z.object({
   newStatus: z.enum(['OPEN', 'UNDER_MEDIATION', 'SETTLED', 'ESCALATED', 'ESCALATED_RETURNED', 'DISMISSED']),
   remarks: z.string().max(1000).optional(),
@@ -419,7 +425,12 @@ router.patch('/:id/hearings/:hearingId', requireAuth, async (req: AuthRequest, r
     }
 
     // Merge update
-    hearings[idx] = { ...hearings[idx], ...req.body, id: req.params.hearingId };
+    const parsed = HearingSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
+      return;
+    }
+    hearings[idx] = { ...hearings[idx], ...parsed.data };
 
     await docRef.update({
       hearings,
@@ -552,12 +563,13 @@ router.patch('/:id', requireAuth, async (req: AuthRequest, res: Response): Promi
       return;
     }
 
-    // Whitelist updatable fields
-    const allowed = ['incidentDate','incidentTime','incidentLocation','natureOfComplaint','narrative','complainant','respondent','blotterBookPage','resolutionNotes','settlementTerms','escalationReason'];
-    const update: any = {};
-    for (const key of allowed) {
-      if (req.body[key] !== undefined) update[key] = req.body[key];
+    // Unknown keys are dropped by the schema
+    const parsed = UpdateBlotterSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
+      return;
     }
+    const update: any = { ...parsed.data };
     update.updatedAt = admin.firestore.FieldValue.serverTimestamp();
 
     await docRef.update(update);

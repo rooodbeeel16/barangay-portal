@@ -1,4 +1,5 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
+import { requireAuth } from '../middleware/auth.middleware';
 import { db } from '../config/firebase';
 import { generateTrackingId } from '../services/trackingId.service';
 import { generateQRCodeDataURL } from '../services/qrcode.service';
@@ -10,10 +11,11 @@ import rateLimit from 'express-rate-limit';
 
 const router = Router();
 
-// Stricter rate limit for submissions
+// Stricter rate limit for public submissions. Staff encoding walk-ins are exempt.
 const submitLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
+  skip: (_req, res) => res.locals.isStaff === true,
   message: { error: 'Too many requests submitted. Please wait before trying again.' },
 });
 
@@ -37,7 +39,19 @@ const baseRequestSchema = z.object({
 });
 
 // Submit a new document request
-router.post('/', submitLimiter, async (req: Request, res: Response): Promise<void> => {
+// Walk-ins must come from a signed-in staff member; everything else is public
+function identifyWalkIn(req: Request, res: Response, next: NextFunction): void {
+  if (req.body?.isWalkIn !== true) {
+    next();
+    return;
+  }
+  requireAuth(req, res, () => {
+    res.locals.isStaff = true;
+    next();
+  });
+}
+
+router.post('/', identifyWalkIn, submitLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const parsed = baseRequestSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -58,11 +72,11 @@ router.post('/', submitLimiter, async (req: Request, res: Response): Promise<voi
         .get();
 
       if (!existingQuery.empty) {
-        const existing = existingQuery.docs[0];
         res.status(409).json({
           error: 'Duplicate request',
-          message: 'You already have a pending request for this document type.',
-          trackingId: existing.data().trackingId,
+          message: 'There is already a pending request for this document type under this name. Check your email for the Tracking ID, or visit the barangay hall.',
+          // Only staff may see the existing ID
+          ...(res.locals.isStaff && { trackingId: existingQuery.docs[0].data().trackingId }),
         });
         return;
       }
@@ -121,45 +135,7 @@ router.post('/', submitLimiter, async (req: Request, res: Response): Promise<voi
     console.error('❌ Error creating request:', err?.message || err);
     if (err?.code) console.error('  Error code:', err.code);
     if (err?.details) console.error('  Details:', err.details);
-    res.status(500).json({ error: 'Failed to submit request', detail: err?.message });
-  }
-});
-
-// Public tracking — get request by tracking ID
-router.get('/track/:trackingId', async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { trackingId } = req.params;
-    const sanitized = trackingId.replace(/[^A-Z0-9\-]/gi, '').toUpperCase();
-
-    const snapshot = await db().collection('requests')
-      .where('trackingId', '==', sanitized)
-      .limit(1)
-      .get();
-
-    if (snapshot.empty) {
-      res.status(404).json({ error: 'Tracking ID not found' });
-      return;
-    }
-
-    const doc = snapshot.docs[0];
-    const data = doc.data();
-
-    // Return only public-safe fields
-    res.json({
-      trackingId: data.trackingId,
-      documentType: data.documentType,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      purpose: data.purpose,
-      status: data.status,
-      qrCodeDataUrl: data.qrCodeDataUrl,
-      statusHistory: data.statusHistory,
-      createdAt: data.createdAt,
-      updatedAt: data.updatedAt,
-    });
-  } catch (err) {
-    console.error('Error tracking request:', err);
-    res.status(500).json({ error: 'Failed to track request' });
+    res.status(500).json({ error: 'Failed to submit request' });
   }
 });
 

@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../config/firebase';
 import rateLimit from 'express-rate-limit';
+import { lastNameMatches } from '../services/publicAccess.service';
 
 const router = Router();
 
@@ -19,24 +20,25 @@ router.get('/:trackingId', trackingLimiter, async (req: Request, res: Response):
       .limit(1)
       .get();
 
-    if (snapshot.empty) {
-      res.status(404).json({ error: 'Tracking ID not found' });
+    const data = snapshot.docs[0]?.data();
+    // Same answer for an unknown ID and a wrong last name, so IDs cannot be probed
+    if (!data || !lastNameMatches(data.lastName, req.query.lastName)) {
+      res.status(404).json({ error: 'No request matches that Tracking ID and last name' });
       return;
     }
 
-    const doc = snapshot.docs[0];
-    const data = doc.data();
     res.json({
-      id: doc.id,
       trackingId: data.trackingId,
       documentType: data.documentType,
       firstName: data.firstName,
       lastName: data.lastName,
-      middleName: data.middleName,
-      purpose: data.purpose,
       status: data.status,
       qrCodeDataUrl: data.qrCodeDataUrl,
-      statusHistory: data.statusHistory,
+      statusHistory: (data.statusHistory || []).map((h: any) => ({
+        status: h.status,
+        timestamp: h.timestamp,
+        remarks: h.remarks,
+      })),
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
       fees: data.fees || [],

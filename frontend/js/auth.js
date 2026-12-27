@@ -19,7 +19,11 @@ const AuthService = {
     const userCred = await firebase.auth().signInWithEmailAndPassword(email, password);
     const token = await userCred.user.getIdToken();
     const idTokenResult = await userCred.user.getIdTokenResult();
-    const role = idTokenResult.claims.role || 'staff';
+    const role = idTokenResult.claims.role;
+    if (role !== 'admin' && role !== 'staff') {
+      await firebase.auth().signOut();
+      throw new Error('This account has no staff access. Ask an administrator.');
+    }
 
     localStorage.setItem('authToken', token);
     localStorage.setItem('user', JSON.stringify({

@@ -228,6 +228,7 @@
 
   var selectedDocType = null;
   var lastTrackingId = null;
+  var lastName = null;
 
   function selectWiDoc(el) {
     document.querySelectorAll('.wi-doc').forEach(function(c) { c.classList.remove('border-[#1e3a5f]','bg-blue-50'); c.classList.add('border-gray-200'); });
@@ -275,6 +276,7 @@
         purpose: purpose, email: document.getElementById('wi_email').value.trim(), isWalkIn: true
       });
       lastTrackingId = res.trackingId || '';
+      lastName = ln;
       document.getElementById('receiptTrackingId').textContent = lastTrackingId;
       document.getElementById('receiptName').textContent = fn + ' ' + ln;
       document.getElementById('receiptDoc').textContent = selectedDocType.replace(/_/g,' ');
@@ -290,7 +292,7 @@
   }
 
   function printReceipt() {
-    if (lastTrackingId) window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(lastTrackingId), '_blank');
+    if (lastTrackingId) window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(lastTrackingId) + '?lastName=' + encodeURIComponent(lastName), '_blank');
   }
 
   function resetForm() {

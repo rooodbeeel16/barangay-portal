@@ -76,6 +76,68 @@ router.get('/requests/:id', requireAuth, async (req: AuthRequest, res: Response)
   }
 });
 
+// Bulk status update
+router.patch('/requests/bulk/status', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const schema = z.object({
+      requestIds: z.array(z.string()).min(1).max(50),
+      newStatus: z.enum(['PENDING', 'FOR_SIGNATURE', 'READY_FOR_RELEASE', 'RELEASED', 'REJECTED']),
+      remarks: z.string().max(500).optional(),
+    });
+
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid bulk update', details: parsed.error.flatten() });
+      return;
+    }
+
+    const { requestIds, newStatus, remarks } = parsed.data;
+    const batch = db().batch();
+    const historyEntry = {
+      status: newStatus,
+      timestamp: admin.firestore.Timestamp.now(),
+      staffId: req.user!.uid,
+      staffName: req.user!.name,
+      remarks: remarks || 'Bulk update',
+    };
+
+    // Enforce the same workflow as the single update
+    const refs = requestIds.map(id => db().collection('requests').doc(id));
+    const docs = await db().getAll(...refs);
+    const blocked = docs
+      .filter(d => !(STATUS_FLOW[d.data()?.status] || []).includes(newStatus))
+      .map(d => d.id);
+    if (blocked.length) {
+      res.status(400).json({ error: `Cannot move ${blocked.length} request(s) to ${newStatus}`, blocked });
+      return;
+    }
+
+    for (const ref of refs) {
+      batch.update(ref, {
+        status: newStatus,
+        statusHistory: admin.firestore.FieldValue.arrayUnion(historyEntry),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+
+    await logAudit({
+      action: 'BULK_STATUS_UPDATE',
+      staffId: req.user!.uid,
+      staffName: req.user!.name,
+      staffEmail: req.user!.email,
+      details: `Bulk status update to ${newStatus} for ${requestIds.length} requests`,
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true, updated: requestIds.length });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to bulk update' });
+  }
+});
+
 // Update request status
 router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -158,58 +220,6 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to update status' });
-  }
-});
-
-// Bulk status update
-router.patch('/requests/bulk/status', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
-  try {
-    const schema = z.object({
-      requestIds: z.array(z.string()).min(1).max(50),
-      newStatus: z.enum(['PENDING', 'FOR_SIGNATURE', 'READY_FOR_RELEASE', 'RELEASED', 'REJECTED']),
-      remarks: z.string().max(500).optional(),
-    });
-
-    const parsed = schema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: 'Invalid bulk update', details: parsed.error.flatten() });
-      return;
-    }
-
-    const { requestIds, newStatus, remarks } = parsed.data;
-    const batch = db().batch();
-    const historyEntry = {
-      status: newStatus,
-      timestamp: admin.firestore.Timestamp.now(),
-      staffId: req.user!.uid,
-      staffName: req.user!.name,
-      remarks: remarks || 'Bulk update',
-    };
-
-    for (const id of requestIds) {
-      const ref = db().collection('requests').doc(id);
-      batch.update(ref, {
-        status: newStatus,
-        statusHistory: admin.firestore.FieldValue.arrayUnion(historyEntry),
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-    }
-
-    await batch.commit();
-
-    await logAudit({
-      action: 'BULK_STATUS_UPDATE',
-      staffId: req.user!.uid,
-      staffName: req.user!.name,
-      staffEmail: req.user!.email,
-      details: `Bulk status update to ${newStatus} for ${requestIds.length} requests`,
-      ipAddress: req.ip,
-    });
-
-    res.json({ success: true, updated: requestIds.length });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Failed to bulk update' });
   }
 });
 

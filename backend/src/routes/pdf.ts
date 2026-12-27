@@ -3,6 +3,8 @@ import { requireAuth, AuthRequest } from '../middleware/auth.middleware';
 import { generateDocumentPDF, generateDTSSlip, generateBlotterCertification, generateBlotterSummary, generateBlotterSummons } from '../services/pdf.service';
 import { db } from '../config/firebase';
 import { logAudit } from '../services/audit.service';
+import { lastNameMatches } from '../services/publicAccess.service';
+import rateLimit from 'express-rate-limit';
 
 const router = Router();
 
@@ -78,18 +80,23 @@ router.get('/dts-slip/:requestId', requireAuth, async (req: AuthRequest, res: Re
   }
 });
 
-// Public DTS Slip (no auth required — used from tracking page)
-router.get('/dts-slip-public/:trackingId', async (req, res: Response): Promise<void> => {
+const slipLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: { error: 'Too many requests. Please slow down.' },
+});
+
+// Public DTS Slip (needs the tracking ID and the matching last name)
+router.get('/dts-slip-public/:trackingId', slipLimiter, async (req, res: Response): Promise<void> => {
   try {
     const trackingId = req.params.trackingId.replace(/[^A-Z0-9\-]/gi, '').toUpperCase();
     const snapshot = await db().collection('requests').where('trackingId', '==', trackingId).limit(1).get();
 
-    if (snapshot.empty) {
-      res.status(404).json({ error: 'Tracking ID not found' });
+    const data = snapshot.docs[0]?.data() as any;
+    if (!data || !lastNameMatches(data.lastName, req.query.lastName)) {
+      res.status(404).json({ error: 'No request matches that Tracking ID and last name' });
       return;
     }
-
-    const data = snapshot.docs[0].data() as any;
     const buffer = await generateDTSSlip(data);
 
     res.setHeader('Content-Type', 'application/pdf');

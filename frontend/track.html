@@ -73,8 +73,9 @@
       <i class="fa-solid fa-magnifying-glass text-[10px]"></i> Track Your Request
     </div>
     <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Track Your Request</h1>
-    <p class="text-blue-200/80 text-base md:text-lg mb-10 leading-relaxed">Enter your tracking ID or scan the QR code from your DTS slip.</p>
+    <p class="text-blue-200/80 text-base md:text-lg mb-10 leading-relaxed">Enter your tracking ID and last name, or scan the QR code on your DTS slip.</p>
     <div class="bg-white rounded-3xl p-6 shadow-2xl">
+      <input id="lastNameInput" type="text" autocomplete="family-name" placeholder="Enter your last name" aria-label="Last name" class="w-full mb-3 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm">
       <div class="flex gap-3 mb-4">
         <input id="trackingInput" type="text" placeholder="Enter Tracking ID (e.g. TRK-2025-00001)" class="flex-1 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm font-mono">
         <button id="trackBtn" onclick="trackRequest()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white whitespace-nowrap transition" style="background:linear-gradient(135deg,#0f2044,#1d4ed8)">Track →</button>
@@ -106,7 +107,7 @@
   <div id="errorState" class="hidden bg-red-50 border border-red-200 rounded-3xl p-8 text-center">
     <div class="text-5xl mb-4 text-red-400"><i class="fa-solid fa-circle-xmark"></i></div>
     <h3 class="text-xl font-bold text-red-700 mb-2">Tracking ID Not Found</h3>
-    <p class="text-red-600 text-sm mb-4" id="errorMessage">We could not find a request with that tracking ID. Please check and try again.</p>
+    <p class="text-red-600 text-sm mb-4" id="errorMessage">We could not find a request with that tracking ID and last name. Please check and try again.</p>
     <button onclick="clearResults()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition" style="background:linear-gradient(135deg,#0f2044,#1d4ed8)">Try Again</button>
   </div>
 
@@ -251,7 +252,7 @@
   });
 
   var currentTrackingId = null;
-  var currentRequestId = null;
+  var currentLastName = null;
   var html5QrCode = null;
 
   var STATUS_STEPS = ['PENDING','FOR_SIGNATURE','READY_FOR_RELEASE', 'RELEASED'];
@@ -261,15 +262,22 @@
   document.getElementById('trackingInput').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') trackRequest();
   });
+  document.getElementById('lastNameInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') trackRequest();
+  });
 
   async function trackRequest() {
     var id = document.getElementById('trackingInput').value.trim();
-    if (!id) { alert('Please enter a Tracking ID.'); return; }
+    var lastName = document.getElementById('lastNameInput').value.trim();
+    if (!id || !lastName) { alert('Please enter your Tracking ID and last name.'); return; }
     showState('loading');
     try {
-      var data = await get('/tracking/' + encodeURIComponent(id));
+      var data = await get('/tracking/' + encodeURIComponent(id) + '?lastName=' + encodeURIComponent(lastName));
       currentTrackingId = data.trackingId || id;
-      currentRequestId = data.id || data._id || data.requestId;
+      currentLastName = lastName;
+      // Booking state from an earlier lookup must not carry over
+      document.getElementById('apptSuccess').classList.add('hidden');
+      document.getElementById('appointmentForm').classList.remove('hidden');
       showResult(data);
     } catch(e) {
       showState('error');
@@ -289,6 +297,7 @@
   function clearResults() {
     showState('none');
     document.getElementById('trackingInput').value = '';
+    document.getElementById('lastNameInput').value = '';
     document.getElementById('trackingInput').focus();
   }
 
@@ -406,7 +415,7 @@
 
   function downloadSlip() {
     if (!currentTrackingId) return;
-    window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(currentTrackingId), '_blank');
+    window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(currentTrackingId) + '?lastName=' + encodeURIComponent(currentLastName), '_blank');
   }
 
   async function bookAppointment(e) {
@@ -418,7 +427,7 @@
     btn.disabled = true;
     btn.textContent = 'Booking...';
     try {
-      await post('/appointments', { trackingId: currentTrackingId, requestId: currentRequestId, date: date, time: time });
+      await post('/appointments', { trackingId: currentTrackingId, lastName: currentLastName, appointmentDate: date, appointmentTime: time });
       document.getElementById('apptSuccess').classList.remove('hidden');
       document.getElementById('appointmentForm').classList.add('hidden');
     } catch(e) {
@@ -447,9 +456,7 @@
       { fps: 10, qrbox: { width: 250, height: 250 } },
       function(decodedText) {
         stopScanner();
-        var id = decodedText.trim();
-        document.getElementById('trackingInput').value = id;
-        trackRequest();
+        fillTrackingId(idFromScan(decodedText));
       },
       function() {}
     ).catch(function(err) {
@@ -473,11 +480,20 @@
     }
   }
 
-  var urlId = new URLSearchParams(window.location.search).get('id');
-  if (urlId) {
-    document.getElementById('trackingInput').value = urlId;
-    trackRequest();
+  // Our QR codes hold a full track.html?id=... link; a bare ID also works
+  function idFromScan(text) {
+    try { return new URL(text.trim()).searchParams.get('id') || text.trim(); }
+    catch (_) { return text.trim(); }
   }
+
+  function fillTrackingId(id) {
+    showState('none');
+    document.getElementById('trackingInput').value = id;
+    document.getElementById('lastNameInput').focus();
+  }
+
+  var urlId = new URLSearchParams(window.location.search).get('id');
+  if (urlId) fillTrackingId(urlId);
 </script>
 
 <button id="backToTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>

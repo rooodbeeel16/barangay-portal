@@ -49,17 +49,17 @@ router.get('/all', requireAuth, async (_req: AuthRequest, res: Response): Promis
   }
 });
 
+const announcementSchema = z.object({
+  title: z.string().min(1).max(200),
+  content: z.string().min(1).max(5000),
+  category: z.enum(['General', 'Health', 'Safety', 'Event', 'Advisory']).default('General'),
+  published: z.boolean().default(true),
+});
+
 // Admin: create announcement
 router.post('/', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const schema = z.object({
-      title: z.string().min(1).max(200),
-      content: z.string().min(1).max(5000),
-      category: z.enum(['General', 'Health', 'Safety', 'Event', 'Advisory']).default('General'),
-      published: z.boolean().default(true),
-    });
-
-    const parsed = schema.safeParse(req.body);
+    const parsed = announcementSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
       return;
@@ -82,9 +82,13 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response): Promise<v
 // Admin: update announcement
 router.put('/:id', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { title, content, category, published } = req.body;
+    const parsed = announcementSchema.partial().safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
+      return;
+    }
     await db().collection('announcements').doc(req.params.id).update({
-      title, content, category, published,
+      ...parsed.data,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
     res.json({ success: true });

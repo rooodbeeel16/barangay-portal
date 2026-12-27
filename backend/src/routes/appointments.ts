@@ -9,6 +9,9 @@ import {
 } from '../services/email.service';
 import * as admin from 'firebase-admin';
 import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
+import { DOCUMENT_TYPES } from '../config/constants';
+import { lastNameMatches } from '../services/publicAccess.service';
 
 const router = Router();
 
@@ -23,8 +26,15 @@ const generalRequestSchema = z.object({
   time:    z.string().min(1),
 });
 
+// Public and sends email to the address given, so it is limited
+const generalLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { error: 'Too many appointment requests. Please try again later.' },
+});
+
 // Create general appointment request (public)
-router.post('/general', async (req, res: Response): Promise<void> => {
+router.post('/general', generalLimiter, async (req, res: Response): Promise<void> => {
   const parsed = generalRequestSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
@@ -197,16 +207,20 @@ router.delete('/general/:id', requireAuth, async (req: AuthRequest, res: Respons
 
 // ─── Document-Pickup Appointments ────────────────────────────────────────────
 
-// Create appointment (public — no auth needed, resident books from tracking page)
-router.post('/', async (req, res: Response): Promise<void> => {
+const bookingLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many booking attempts. Please try again later.' },
+});
+
+// Create appointment (public — the resident proves ownership with tracking ID + last name)
+router.post('/', bookingLimiter, async (req, res: Response): Promise<void> => {
   try {
     const schema = z.object({
-      requestId: z.string().min(1),
-      trackingId: z.string().min(1),
-      residentName: z.string().min(1).max(200),
-      documentType: z.string().min(1),
-      appointmentDate: z.string().min(1),
-      appointmentTime: z.string().min(1),
+      trackingId: z.string().min(1).max(50),
+      lastName: z.string().min(1).max(100),
+      appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      appointmentTime: z.string().min(1).max(20),
       notes: z.string().max(500).optional(),
     });
 
@@ -215,30 +229,42 @@ router.post('/', async (req, res: Response): Promise<void> => {
       res.status(400).json({ error: 'Validation failed', details: parsed.error.flatten() });
       return;
     }
+    const { lastName, ...booking } = parsed.data;
 
-    // Only allow booking when status is READY_FOR_RELEASE
-    const docSnap = await db().collection('requests').doc(parsed.data.requestId).get();
-    if (!docSnap.exists) {
-      res.status(404).json({ error: 'Request not found' });
+    const snapshot = await db().collection('requests')
+      .where('trackingId', '==', booking.trackingId.toUpperCase())
+      .limit(1)
+      .get();
+    const doc = snapshot.docs[0];
+    const request = doc?.data();
+    if (!request || !lastNameMatches(request.lastName, lastName)) {
+      res.status(404).json({ error: 'No request matches that Tracking ID and last name' });
       return;
     }
-    if (docSnap.data()?.status !== 'READY_FOR_RELEASE') {
+    if (request.status !== 'READY_FOR_RELEASE') {
       res.status(400).json({ error: 'Appointments can only be booked when document is Ready for Release' });
       return;
     }
 
-    const id = await createAppointment(parsed.data);
+    // Name and document type come from the record, never from the caller
+    const appointment = {
+      ...booking,
+      requestId: doc.id,
+      trackingId: request.trackingId,
+      residentName: `${request.firstName} ${request.lastName}`,
+      documentType: request.documentType,
+    };
+    const id = await createAppointment(appointment);
 
     try {
-      const email = docSnap.data()?.email;
-      if (email) {
+      if (request.email) {
         await sendPickupAppointmentEmail(
-          email,
-          parsed.data.residentName,
-          parsed.data.documentType,
-          parsed.data.trackingId,
-          parsed.data.appointmentDate,
-          parsed.data.appointmentTime,
+          request.email,
+          appointment.residentName,
+          DOCUMENT_TYPES[request.documentType as keyof typeof DOCUMENT_TYPES] || request.documentType,
+          appointment.trackingId,
+          appointment.appointmentDate,
+          appointment.appointmentTime,
         );
       }
     } catch (emailErr) {
@@ -247,6 +273,7 @@ router.post('/', async (req, res: Response): Promise<void> => {
 
     res.status(201).json({ success: true, appointmentId: id });
   } catch (err) {
+    console.error('Error creating appointment:', err);
     res.status(500).json({ error: 'Failed to create appointment' });
   }
 });
@@ -277,7 +304,12 @@ router.get('/', requireAuth, async (_req: AuthRequest, res: Response): Promise<v
 // Update appointment status (admin)
 router.patch('/:id', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { status } = req.body;
+    const parsed = z.object({ status: z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED']) }).safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid status' });
+      return;
+    }
+    const { status } = parsed.data;
     await db().collection('appointments').doc(req.params.id).update({
       status,
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),

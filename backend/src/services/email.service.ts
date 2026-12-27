@@ -14,10 +14,13 @@ function createTransporter() {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
-    tls: {
-      rejectUnauthorized: false,
-    },
   });
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // ─── Shared template helpers ─────────────────────────────────────────────────
@@ -89,6 +92,9 @@ export async function sendRequestSubmittedEmail(
   trackingId: string,
   documentType: string,
 ): Promise<void> {
+  residentName = escapeHtml(residentName);
+  trackingId = escapeHtml(trackingId);
+  documentType = escapeHtml(documentType);
   const subject = `[Barangay Sirangan] Request Received – ${trackingId}`;
   const body = `
     <p style="color: #111827;">Dear <strong>${residentName}</strong>,</p>
@@ -114,6 +120,10 @@ export async function sendStatusUpdateEmail(
   status: string,
   remarks?: string
 ): Promise<void> {
+  residentName = escapeHtml(residentName);
+  trackingId = escapeHtml(trackingId);
+  documentType = escapeHtml(documentType);
+  remarks = remarks && escapeHtml(remarks);
   const statusLabels: Record<string, string> = {
     PENDING: 'Pending',
     FOR_SIGNATURE: 'For Signature',
@@ -146,6 +156,10 @@ export async function sendAppointmentRequestEmail(
   date: string,
   time: string,
 ): Promise<void> {
+  name = escapeHtml(name);
+  purpose = escapeHtml(purpose);
+  date = escapeHtml(date);
+  time = escapeHtml(time);
   const subject = `[Barangay Sirangan] Appointment Request Received`;
   const body = `
     <p style="color: #111827;">Dear <strong>${name}</strong>,</p>
@@ -172,6 +186,11 @@ export async function sendAppointmentStatusEmail(
   newTime?: string,
   reason?: string,
 ): Promise<void> {
+  name = escapeHtml(name);
+  purpose = escapeHtml(purpose);
+  newDate = newDate && escapeHtml(newDate);
+  newTime = newTime && escapeHtml(newTime);
+  reason = reason && escapeHtml(reason);
   const labels: Record<string, string> = { APPROVE: 'Approved', DECLINE: 'Declined', RESCHEDULE: 'Rescheduled' };
   const colors: Record<string, string> = { APPROVE: '#16a34a', DECLINE: '#dc2626', RESCHEDULE: '#d97706' };
   const label = labels[action];
@@ -205,6 +224,11 @@ export async function sendPickupAppointmentEmail(
   appointmentDate: string,
   appointmentTime: string,
 ): Promise<void> {
+  residentName = escapeHtml(residentName);
+  documentType = escapeHtml(documentType);
+  trackingId = escapeHtml(trackingId);
+  appointmentDate = escapeHtml(appointmentDate);
+  appointmentTime = escapeHtml(appointmentTime);
   const subject = `[Barangay Sirangan] Pickup Appointment Confirmed – ${trackingId}`;
   const body = `
     <p style="color: #111827;">Dear <strong>${residentName}</strong>,</p>
@@ -229,6 +253,10 @@ export async function sendBlotterCaseFiledEmail(
   natureOfComplaint: string,
   incidentDate: string,
 ): Promise<void> {
+  complainantName = escapeHtml(complainantName);
+  caseNumber = escapeHtml(caseNumber);
+  natureOfComplaint = escapeHtml(natureOfComplaint);
+  incidentDate = escapeHtml(incidentDate);
   const subject = `[Barangay Sirangan] Blotter Case Filed – ${caseNumber}`;
   const body = `
     <p style="color: #111827;">Dear <strong>${complainantName}</strong>,</p>
@@ -253,6 +281,9 @@ export async function sendBlotterStatusUpdateEmail(
   newStatus: string,
   remarks?: string,
 ): Promise<void> {
+  complainantName = escapeHtml(complainantName);
+  caseNumber = escapeHtml(caseNumber);
+  remarks = remarks && escapeHtml(remarks);
   const statusLabels: Record<string, string> = {
     OPEN: 'Open',
     UNDER_MEDIATION: 'Under Mediation',

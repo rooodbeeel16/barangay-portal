@@ -457,6 +457,7 @@
   // ── Walk-in Drawer ──────────────────────────────────────────
   var wiSelectedDocType = null;
   var wiLastTrackingId = null;
+  var wiLastName = null;
 
   function openWalkInDrawer() {
     document.getElementById('wiOverlay').classList.remove('hidden');
@@ -521,6 +522,7 @@
         purpose: purpose, email: document.getElementById('wi_email').value.trim(), isWalkIn: true
       });
       wiLastTrackingId = res.trackingId || '';
+      wiLastName = ln;
       document.getElementById('wiReceiptTrackingId').textContent = wiLastTrackingId;
       document.getElementById('wiReceiptName').textContent = fn + ' ' + ln;
       document.getElementById('wiReceiptDoc').textContent = wiSelectedDocType.replace(/_/g, ' ');
@@ -538,7 +540,7 @@
   }
 
   function wiPrintReceipt() {
-    if (wiLastTrackingId) window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(wiLastTrackingId), '_blank');
+    if (wiLastTrackingId) window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(wiLastTrackingId) + '?lastName=' + encodeURIComponent(wiLastName), '_blank');
   }
 
   function wiResetForm() {

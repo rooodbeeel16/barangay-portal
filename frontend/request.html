@@ -961,11 +961,9 @@
     } catch (e) {
       var msg = e.message || '';
       if (msg.includes('409') || msg.toLowerCase().includes('duplicate') || msg.toLowerCase().includes('existing')) {
-        var tid = msg.match(/TRK-[A-Z0-9-]+/);
         var dupeEl   = document.getElementById('duplicateError');
         var dupeText = document.getElementById('duplicateErrorText');
-        dupeText.innerHTML = 'You already have a pending request for this document type.' +
-          (tid ? ' Tracking ID: <strong>' + tid[0] + '</strong>. <a href="/track.html?id=' + encodeURIComponent(tid[0]) + '" class="underline font-semibold">Track it here</a>.' : '');
+        dupeText.textContent = 'There is already a pending request for this document type under this name. Check your email for the Tracking ID, or visit the barangay hall.';
         dupeEl.classList.remove('hidden'); dupeEl.classList.add('flex');
       } else {
         document.getElementById('submitErrorText').textContent = 'Submission failed: ' + msg;
@@ -991,7 +989,8 @@
   /* ---- Print slip ---- */
   function printSlip() {
     var tid = document.getElementById('successTrackingId').textContent;
-    if (tid) window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(tid), '_blank');
+    var ln = document.getElementById('lastName').value.trim();
+    if (tid) window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(tid) + '?lastName=' + encodeURIComponent(ln), '_blank');
   }
 </script>
 
