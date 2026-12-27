@@ -39,8 +39,19 @@ function confirmDialog(options) {
 (function () {
   var sidebar = document.querySelector('aside');
 
-  // Light / dark switch: above the user block in the sidebar, floating on the login page
-  if (window.AdminTheme) {
+  var header = document.querySelector('main > header');
+  var bell = document.getElementById('notifContainer');
+
+  if (window.AdminTheme && bell) {
+    // Light / dark button beside the notification bell; theme.js wires up data-theme-toggle
+    var icon = document.createElement('button');
+    icon.type = 'button';
+    icon.className = 'theme-icon-btn';
+    icon.setAttribute('data-theme-toggle', '');
+    icon.innerHTML = '<i class="fa-solid" aria-hidden="true"></i>';
+    bell.parentNode.insertBefore(icon, bell);
+  } else if (window.AdminTheme) {
+    // The login page has no header, so a labelled switch floats in the corner
     var theme = document.createElement('button');
     theme.type = 'button';
     theme.className = 'theme-toggle';
@@ -54,11 +65,9 @@ function confirmDialog(options) {
     theme.addEventListener('click', window.AdminTheme.toggle);
     document.addEventListener('themechange', sync);
     sync();
-    if (sidebar) sidebar.insertBefore(theme, sidebar.lastElementChild);
-    else document.body.appendChild(theme);
+    document.body.appendChild(theme);
   }
 
-  var header = document.querySelector('main > header');
   if (!sidebar || !header) return;
 
   document.body.classList.add('has-admin-shell');

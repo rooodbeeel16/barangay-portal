@@ -30,9 +30,19 @@
 }
 .theme-toggle[aria-checked="true"] .theme-track { background: #3d7ad0; }
 .theme-toggle[aria-checked="true"] .theme-track::after { transform: translateX(16px); }
-/* In the sidebar it is a plain row, its icon and label in line with the menu links */
-.admin-sidebar-el .theme-toggle { margin-bottom: 8px; padding: 0 11px; border-color: transparent; }
-.admin-sidebar-el .theme-toggle > i { width: 30px; }
+/* Icon button beside the notification bell */
+.theme-icon-btn {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid #e5e7eb; background: #fff; color: #374151;
+  font-size: 15px; cursor: pointer; transition: background-color .18s ease;
+}
+.theme-icon-btn:hover { background: #f3f4f6; }
+html.dark .theme-icon-btn { background: var(--surface); border-color: var(--line); color: var(--amber); }
+html.dark .theme-icon-btn:hover { background: var(--raised); }
+
+/* The sidebar's user block is hidden; the header already shows who is signed in */
+aside > div:has(#sidebarAvatar) { display: none; }
 
 /* Collapse button, beside the barangay name */
 .nav-collapse {
@@ -96,16 +106,6 @@ body.has-admin-shell > .h-screen { height: 100dvh; }
   html.nav-collapsed aside nav > p { height: 1px; margin: 10px 6px; padding: 0; overflow: hidden; font-size: 0; background: rgba(255, 255, 255, .14); }
   html.nav-collapsed aside nav .nav-link { justify-content: center; gap: 0; padding-left: 0; padding-right: 0; font-size: 0; }
   html.nav-collapsed aside nav .nav-icon { font-size: 14px; }
-
-  /* Dark mode switch */
-  html.nav-collapsed aside .theme-toggle { justify-content: center; padding: 0; }
-  html.nav-collapsed aside .theme-toggle > span { display: none; }
-  html.nav-collapsed aside .theme-toggle > i { width: auto; }
-
-  /* Signed-in user: avatar only */
-  html.nav-collapsed aside > div:last-child { padding-left: 0; padding-right: 0; }
-  html.nav-collapsed aside > div:last-child > div { flex-direction: column; padding: 0; }
-  html.nav-collapsed aside > div:last-child .min-w-0 { display: none; }
 }
 
 /* ── Confirmation modal (confirmDialog in admin-shell.js) ── */
@@ -295,11 +295,12 @@ html.dark .status-option-card:not([aria-selected="true"]) { border-color: var(--
   /* Detail pages: the back link shrinks to its arrow */
   body.has-admin-shell main > header.sticky > a { flex: none; font-size: 0; justify-content: center; width: 28px; min-height: 40px; }
   body.has-admin-shell main > header #notifContainer { order: 1; }
+  body.has-admin-shell main > header .theme-icon-btn { order: 1; }
   body.has-admin-shell main > header #profileDropdown { order: 2; }
   body.has-admin-shell main > header #profileDropdown > button { gap: 6px; padding-left: 4px; padding-right: 4px; }
   /* Forces the line break before the page's buttons */
   body.has-admin-shell main > header::after { content: ''; order: 3; flex-basis: 100%; }
-  body.has-admin-shell main > header div:has(> #profileDropdown) > :not(#notifContainer, #profileDropdown) {
+  body.has-admin-shell main > header div:has(> #profileDropdown) > :not(.theme-icon-btn, #notifContainer, #profileDropdown) {
     order: 4; flex: 1 1 140px; justify-content: center; text-align: center; min-height: 40px; margin-top: 10px;
   }
   body.has-admin-shell main > header div:has(> #profileDropdown) > :empty:not(#notifContainer) { display: none; }
