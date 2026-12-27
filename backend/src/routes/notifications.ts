@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import { requireAuth, AuthRequest } from '../middleware/auth.middleware';
+import { displayName } from '../config/constants';
 import { db } from '../config/firebase';
 import * as admin from 'firebase-admin';
 
@@ -48,7 +49,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res: Response): Promise<vo
     for (const doc of reqSnap.docs) {
       const d = doc.data();
       const status: string = d.status || 'PENDING';
-      const name = `${d.firstName || ''} ${d.lastName || ''}`.trim();
+      const name = displayName(d);
       const docType = (d.documentType || '').replace(/_/g, ' ');
       const isNew = status === 'PENDING';
       const updatedAt = toISO(d.updatedAt);

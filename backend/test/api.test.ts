@@ -15,6 +15,17 @@ process.env.NODE_ENV = 'test';
 
 /* eslint-disable @typescript-eslint/no-var-requires */
 const app = require('../src/index').default;
+const cloud = require('../src/services/cloudinary.service');
+
+// No real uploads: keep ID photos in memory
+const stored = new Map<string, Buffer>();
+cloud.uploadIdImage = async (buffer: Buffer) => {
+  const publicId = `id-${stored.size + 1}`;
+  stored.set(publicId, buffer);
+  return { publicId, format: 'jpg' };
+};
+cloud.downloadIdImage = async ({ publicId }: { publicId: string }) => ({ buffer: stored.get(publicId), contentType: 'image/jpeg' });
+cloud.deleteIdImage = async ({ publicId }: { publicId: string }) => { stored.delete(publicId); };
 const { db, auth } = require('../src/config/firebase');
 
 let server: Server;
@@ -37,15 +48,24 @@ async function signIn(email: string, role?: string): Promise<{ token: string; ui
 let nextIp = 1;
 const ip = () => `10.0.0.${nextIp++}`;
 
-async function call(method: string, path: string, opts: { body?: unknown; token?: string; ip?: string } = {}) {
+async function call(method: string, path: string, opts: { body?: any; token?: string; ip?: string; noId?: boolean } = {}) {
+  // Public submissions are multipart with an ID photo, like the form sends them
+  let body: any = opts.body ? JSON.stringify(opts.body) : undefined;
+  const upload = method === 'POST' && path === '/requests' && !opts.body.isWalkIn;
+  if (upload) {
+    body = new FormData();
+    const id = opts.noId ? {} : { idType: 'Passport', idConsent: true };
+    body.append('data', JSON.stringify({ ...id, ...opts.body }));
+    if (!opts.noId) body.append('idFront', new Blob(['photo'], { type: 'image/jpeg' }), 'front.jpg');
+  }
   const res = await fetch(base + path, {
     method,
     headers: {
-      'Content-Type': 'application/json',
+      ...(!upload && { 'Content-Type': 'application/json' }),
       'X-Forwarded-For': opts.ip || ip(),
       ...(opts.token && { Authorization: `Bearer ${opts.token}` }),
     },
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    body,
   });
   const type = res.headers.get('content-type') || '';
   return { status: res.status, data: type.includes('json') ? ((await res.json()) as any) : null, type };
@@ -61,6 +81,7 @@ const person = (firstName: string, extra: object = {}) => ({
   civilStatus: 'Single',
   purokSitio: 'Purok 1',
   purpose: 'Employment requirement',
+  ...(extra as any).isWalkIn && { idChecked: true },
   ...extra,
 });
 
@@ -163,4 +184,50 @@ test('blotter updates drop fields that are not editable', async () => {
   const saved = (await ref.get()).data();
   assert.equal(saved.status, 'OPEN');
   assert.equal(saved.narrative, 'An updated narrative.');
+});
+
+test('online requests need an ID, and walk-ins need it checked', async () => {
+  assert.equal((await call('POST', '/requests', { body: person('NoId'), noId: true })).status, 400);
+  const unchecked = person('Unchecked', { isWalkIn: true, idChecked: false });
+  assert.equal((await call('POST', '/requests', { body: unchecked, token: staff })).status, 400);
+});
+
+test('only staff can open an uploaded ID', async () => {
+  const { data } = await call('POST', '/requests', { body: person('Ida') });
+  const url = `/admin/requests/${data.requestId}/id-image/front`;
+  assert.equal((await call('GET', url)).status, 401);
+  assert.equal((await call('GET', url, { token: noRole })).status, 403);
+  assert.match((await call('GET', url, { token: staff })).type, /image/);
+});
+
+test('releasing needs an ID check, and expired ID photos are deleted', async () => {
+  const { data } = await call('POST', '/requests', { body: person('Rel') });
+  const ref = db().collection('requests').doc(data.requestId);
+  const url = `/admin/requests/${data.requestId}/status`;
+  const set = (body: object) => call('PATCH', url, { body, token: staff });
+  const days = async () => Math.round(((await ref.get()).data().idPurgeAt.toMillis() - Date.now()) / 86400000);
+
+  assert.equal((await set({ newStatus: 'READY_FOR_RELEASE' })).status, 200);
+  assert.equal(await days(), 90);
+  assert.equal((await set({ newStatus: 'RELEASED' })).status, 400);
+  assert.equal((await set({ newStatus: 'RELEASED', idChecked: true, representativeName: 'Juan' })).status, 200);
+  assert.equal(await days(), 30);
+  const released = (await ref.get()).data();
+  assert.equal(released.representativeName, 'Juan');
+  assert.ok(released.idVerification.staffId);
+
+  const { publicId } = released.idImages.front;
+  await ref.update({ idPurgeAt: new Date(Date.now() - 1000) });
+  await require('../src/services/idRetention.service').purgeExpiredIds();
+  const purged = (await ref.get()).data();
+  assert.equal(stored.has(publicId), false);
+  assert.equal(purged.idImages, undefined);
+  assert.equal(purged.idType, 'Passport');
+});
+
+test('the suffix is saved, and Sr. and Jr. are not duplicates', async () => {
+  const jr = await call('POST', '/requests', { body: person('Sonny', { suffix: 'Jr.' }) });
+  assert.equal((await db().collection('requests').doc(jr.data.requestId).get()).data().suffix, 'Jr.');
+  assert.equal((await call('POST', '/requests', { body: person('Sonny', { suffix: 'Sr.' }) })).status, 201);
+  assert.equal((await call('POST', '/requests', { body: person('Sonny', { suffix: 'jr' }) })).status, 409);
 });

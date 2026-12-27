@@ -36,6 +36,30 @@ export const STATUS_FLOW: Record<string, string[]> = {
   REJECTED: [],
 };
 
+export const ID_TYPES = [
+  'National ID (PhilSys)',
+  "Driver's License",
+  'Passport',
+  'UMID',
+  'PhilHealth ID',
+  'Postal ID',
+  "Voter's ID",
+  'Senior Citizen ID',
+  'PWD ID',
+  'School ID',
+  'Other government ID',
+] as const;
+
+// Days an uploaded ID image is kept after the request reaches each status
+export const ID_RETENTION_DAYS: Record<string, number> = {
+  READY_FOR_RELEASE: 90, // never collected
+  RELEASED: 30,
+  REJECTED: 30,
+};
+
+export const PICKUP_NOTE =
+  'Bring the same valid ID you uploaded and your Tracking ID. If someone else will pick up, they need your authorization letter, their own ID and a copy of yours.';
+
 export const ROLES = {
   ADMIN: 'admin',
   STAFF: 'staff',
@@ -80,3 +104,8 @@ export const NATURE_OF_COMPLAINTS = [
 ] as const;
 
 export type NatureOfComplaint = typeof NATURE_OF_COMPLAINTS[number];
+
+/** A resident's name as shown to people, e.g. "Juan Dela Cruz Jr." */
+export function displayName(p: { firstName?: string; lastName?: string; suffix?: string }): string {
+  return [p.firstName, p.lastName, p.suffix].filter(Boolean).join(' ');
+}

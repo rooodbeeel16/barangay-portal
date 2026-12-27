@@ -236,7 +236,7 @@
   window.addEventListener('resize', fitPreviewFrame);
 
   function renderRequest(data) {
-    var name = data.residentName || ((data.firstName || '') + ' ' + (data.lastName || '')).trim();
+    var name = data.residentName || ((data.firstName || '') + ' ' + (data.lastName || '') + ' ' + (data.suffix || '')).trim();
     var statusClass = Utils.getStatusBadgeClass(data.status);
     var nextStatuses = STATUS_FLOW[data.status] || [];
     var history = (data.statusHistory || data.history || []).slice().reverse();
@@ -272,6 +272,8 @@
       '<div class="mt-4"><div class="text-xs font-bold text-gray-500 uppercase mb-1">Purpose</div><div class="text-sm text-gray-700 bg-gray-50 rounded-xl p-3">' + esc(data.purpose) + '</div></div>' +
       '</div>' +
 
+      idCard(data) +
+
       (nextStatuses.length ?
       (function() {
         var cardsHtml = nextStatuses.map(function(s) {
@@ -301,6 +303,12 @@
           '</div>' +
           '<div class="grid grid-cols-1 gap-2 mb-4">' + cardsHtml + '</div>' +
           '<input type="hidden" id="newStatus" value="">' +
+          '<div id="releaseFields" class="hidden mb-3 space-y-3 rounded-xl border border-gray-200 p-3">' +
+          '<label class="flex items-start gap-2 text-sm text-gray-700 cursor-pointer"><input type="checkbox" id="idChecked" class="mt-0.5 w-4 h-4" onchange="syncUpdateBtn()"> I checked the physical ID of the person picking up.</label>' +
+          '<div><label for="representativeName" class="text-xs font-semibold text-gray-500 block mb-1.5">Representative\'s name <span class="font-normal">(only if someone else is picking up)</span></label>' +
+          '<input type="text" id="representativeName" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">' +
+          '<p class="text-xs text-gray-500 mt-1">A representative needs an authorization letter, their own ID and a copy of the requester\'s ID.</p></div>' +
+          '</div>' +
           '<div class="mb-3">' +
           '<label class="text-xs font-semibold text-gray-500 block mb-1.5">Remarks <span class="font-normal text-gray-300 normal-case">(optional)</span></label>' +
           '<textarea id="statusRemarks" rows="2" placeholder="Add a note for the resident or staff..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy resize-none text-gray-700 placeholder-gray-300"></textarea>' +
@@ -357,6 +365,54 @@
       '</div>';
 
     fitPreviewFrame();
+    loadIdImages(data);
+  }
+
+  function idCard(data) {
+    var sides = Object.keys(data.idImages || {}).sort().reverse(); // front, then back
+    var body;
+    if (sides.length) {
+      body = '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' + sides.map(function(side) {
+        return '<figure><figcaption class="text-xs font-bold text-gray-500 uppercase mb-1">' + side + '</figcaption>' +
+          '<a id="idLink-' + side + '" target="_blank" rel="noopener"><img id="idImg-' + side + '" alt="' + side + ' of resident ID" class="w-full rounded-xl border border-gray-100 bg-gray-50 min-h-[6rem]"></a></figure>';
+      }).join('') + '</div>';
+    } else {
+      var why = data.idPurgedAt ? 'The ID photo was deleted after its retention period.'
+        : (data.isWalkIn && data.idCheckedAtEntry) ? 'Walk-in: staff checked the physical ID when encoding.'
+        : 'No ID uploaded. Check the physical ID before releasing.';
+      body = '<div class="text-sm text-gray-600">' + why + '</div>';
+    }
+    var v = data.idVerification;
+    return '<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">' +
+      '<h2 class="font-bold text-navy mb-4 text-sm"><i class="fa-solid fa-id-card mr-1"></i> Valid ID' + (data.idType ? ': ' + esc(data.idType) : '') + '</h2>' +
+      body +
+      (v ? '<div class="text-xs text-gray-600 mt-3">Physical ID checked by ' + esc(v.staffName) + ' on ' + Utils.formatDateTime(v.at) + '.' +
+        (data.representativeName ? ' Picked up by ' + esc(data.representativeName) + '.' : '') + '</div>' : '') +
+      '</div>';
+  }
+
+  // The photos need the staff token, so fetch them instead of pointing <img> at the API
+  function loadIdImages(data) {
+    Object.keys(data.idImages || {}).forEach(async function(side) {
+      var img = document.getElementById('idImg-' + side);
+      try {
+        var res = await fetch('/api/admin/requests/' + encodeURIComponent(requestId) + '/id-image/' + side, {
+          headers: { 'Authorization': 'Bearer ' + localStorage.getItem('authToken') }
+        });
+        if (!res.ok) throw new Error();
+        var url = URL.createObjectURL(await res.blob());
+        img.src = url;
+        document.getElementById('idLink-' + side).href = url;
+      } catch (_) {
+        img.alt = 'Could not load the ' + side + ' of the ID';
+      }
+    });
+  }
+
+  function syncUpdateBtn() {
+    var status = document.getElementById('newStatus').value;
+    document.getElementById('releaseFields').classList.toggle('hidden', status !== 'RELEASED');
+    document.getElementById('updateStatusBtn').disabled = !status || (status === 'RELEASED' && !document.getElementById('idChecked').checked);
   }
 
   function infoCell(label, value, isHtml) {
@@ -380,8 +436,7 @@
     if (chk) { chk.style.background = cs.sel || '#17365c'; chk.style.borderColor = cs.sel || '#17365c'; chk.innerHTML = '<svg viewBox="0 0 10 8" fill="none" style="width:9px;height:9px;display:block;margin:auto"><path d="M1 3.5L3.8 6.5L9 1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
     el.setAttribute('aria-selected', 'true');
     document.getElementById('newStatus').value = val;
-    var btn = document.getElementById('updateStatusBtn');
-    btn.disabled = false;
+    syncUpdateBtn();
   }
 
   async function updateStatus() {
@@ -393,7 +448,9 @@
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-sm"></i> Updating…';
     try {
-      await patch('/admin/requests/' + requestId + '/status', {newStatus: newStatus, remarks: remarks});
+      await patch('/admin/requests/' + requestId + '/status', {newStatus: newStatus, remarks: remarks,
+        idChecked: document.getElementById('idChecked').checked,
+        representativeName: document.getElementById('representativeName').value.trim()});
       toastr.success('Status updated to <strong>' + STATUS_LABELS[newStatus] + '</strong>', 'Status Updated');
       setTimeout(function() { loadRequest(); }, 1200);
     } catch(err) {

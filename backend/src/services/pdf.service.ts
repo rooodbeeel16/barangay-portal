@@ -1,7 +1,7 @@
 import { PDFDocument, rgb, StandardFonts, PDFFont, PDFPage, PDFImage, RGB } from 'pdf-lib';
 import * as fs from 'fs';
 import * as path from 'path';
-import { BARANGAY } from '../config/constants';
+import { BARANGAY, PICKUP_NOTE } from '../config/constants';
 import { db } from '../config/firebase';
 import * as admin from 'firebase-admin';
 
@@ -20,6 +20,7 @@ interface RequestData {
   firstName: string;
   middleName?: string;
   lastName: string;
+  suffix?: string;
   birthdate: string;
   age: number;
   gender: string;
@@ -187,7 +188,7 @@ function addFeeBox(page: PDFPage, boldFont: PDFFont, regularFont: PDFFont, fees:
 
 // Full name helper
 function fullName(data: RequestData): string {
-  return `${data.firstName} ${data.middleName ? data.middleName + ' ' : ''}${data.lastName}`;
+  return `${data.firstName} ${data.middleName ? data.middleName + ' ' : ''}${data.lastName}${data.suffix ? ' ' + data.suffix : ''}`;
 }
 
 // Address helper
@@ -459,7 +460,7 @@ export async function generateDTSSlip(data: RequestData): Promise<Buffer> {
 
 
   const docType = docTypeLabel[data.documentType] || data.documentType;
-  const fullName = `${data.firstName} ${data.middleName ? data.middleName + ' ' : ''}${data.lastName}`;
+  const slipName = fullName(data);
 
   // Draw a single copy
   function drawCopy(startY: number, label: string) {
@@ -482,7 +483,7 @@ export async function generateDTSSlip(data: RequestData): Promise<Buffer> {
     y -= 18;
 
     page.drawText('Resident Name:', { x: 45, y, font: boldFont, size: 9 });
-    page.drawText(fullName, { x: 130, y, font: regularFont, size: 9 });
+    page.drawText(slipName, { x: 130, y, font: regularFont, size: 9 });
     y -= 15;
 
     page.drawText('Document:', { x: 45, y, font: boldFont, size: 9 });
@@ -507,7 +508,9 @@ export async function generateDTSSlip(data: RequestData): Promise<Buffer> {
     // Instructions
     page.drawText('Scan QR or enter Tracking ID at:', { x: 45, y, font: italicFont, size: 8, color: rgb(0.4, 0.4, 0.4) });
     y -= 12;
-    page.drawText('http://localhost:3000/track.html', { x: 45, y, font: regularFont, size: 8, color: rgb(0.07, 0.23, 0.37) });
+    page.drawText(`${process.env.FRONTEND_URL || 'http://localhost:3000'}/track.html`, { x: 45, y, font: regularFont, size: 8, color: rgb(0.07, 0.23, 0.37) });
+    y -= 16;
+    page.drawText(PICKUP_NOTE, { x: 45, y, font: boldFont, size: 7.5, maxWidth: width - 195, lineHeight: 9 });
   }
 
   // Draw Office Copy (top)

@@ -218,6 +218,10 @@
           <label class="block text-xs font-semibold text-gray-700 mb-1">Last Name <span class="text-red-500">*</span></label>
           <input type="text" id="wi_lastName" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Suffix</label>
+          <input type="text" id="wi_suffix" maxlength="20" placeholder="Jr., Sr., III" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+        </div>
       </div>
       <div class="grid grid-cols-3 gap-3">
         <div>
@@ -269,6 +273,10 @@
         <textarea id="wi_purpose" rows="3" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy resize-none"></textarea>
       </div>
     </div>
+    <label class="flex items-start gap-3 mt-4 cursor-pointer">
+      <input type="checkbox" id="wi_idChecked" class="mt-0.5 w-4 h-4 accent-[#17365c] flex-shrink-0">
+      <span class="text-sm text-gray-700">I checked the resident's physical valid ID. <span class="text-red-500">*</span></span>
+    </label>
     <div id="wiError" class="hidden mt-3 text-red-500 text-sm font-medium"></div>
   </div>
 
@@ -382,7 +390,7 @@
     }
     document.getElementById('requestsTableBody').innerHTML = page.map(function(r) {
       var id = r.id || r._id || '';
-      var name = r.residentName || ((r.firstName || '') + ' ' + (r.lastName || '')).trim() || 'N/A';
+      var name = r.residentName || ((r.firstName || '') + ' ' + (r.lastName || '') + ' ' + (r.suffix || '')).trim() || 'N/A';
       var docLabel = DOC_LABELS[r.documentType] || r.documentType || 'N/A';
       var statusClass = Utils.getStatusBadgeClass(r.status || 'PENDING');
       var statusLabel = Utils.getStatusLabel(r.status || 'PENDING');
@@ -509,21 +517,24 @@
     if (purpose.length < 5) {
       errEl.textContent = 'Purpose must be at least 5 characters.'; errEl.classList.remove('hidden'); return;
     }
+    if (!document.getElementById('wi_idChecked').checked) {
+      errEl.textContent = "Check the resident's physical ID before submitting."; errEl.classList.remove('hidden'); return;
+    }
     var btn = document.getElementById('wiSubmitBtn');
     btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-hourglass-half mr-1"></i>Submitting...';
     try {
       var res = await post('/requests', {
         documentType: wiSelectedDocType,
         firstName: fn, middleName: document.getElementById('wi_middleName').value.trim(),
-        lastName: ln, birthdate: bd, age: parseInt(document.getElementById('wi_age').value) || 0,
+        lastName: ln, suffix: document.getElementById('wi_suffix').value.trim(), birthdate: bd, age: parseInt(document.getElementById('wi_age').value) || 0,
         gender: gender, civilStatus: civil, purokSitio: purok,
         contactNumber: document.getElementById('wi_contactNumber').value.trim(),
-        purpose: purpose, email: document.getElementById('wi_email').value.trim(), isWalkIn: true
+        purpose: purpose, email: document.getElementById('wi_email').value.trim(), isWalkIn: true, idChecked: true
       });
       wiLastTrackingId = res.trackingId || '';
       wiLastName = ln;
       document.getElementById('wiReceiptTrackingId').textContent = wiLastTrackingId;
-      document.getElementById('wiReceiptName').textContent = fn + ' ' + ln;
+      document.getElementById('wiReceiptName').textContent = (fn + ' ' + ln + ' ' + document.getElementById('wi_suffix').value.trim()).trim();
       document.getElementById('wiReceiptDoc').textContent = wiSelectedDocType.replace(/_/g, ' ');
       if (res.qrCodeDataUrl) document.getElementById('wiReceiptQr').innerHTML = '<img src="' + res.qrCodeDataUrl + '" class="w-24 h-24 mx-auto rounded-lg border" alt="QR">';
       document.getElementById('wiFormPanel').classList.add('hidden');
@@ -548,6 +559,7 @@
       c.classList.remove('border-[#17365c]', 'bg-blue-50'); c.classList.add('border-gray-200');
     });
     document.querySelectorAll('#wiFormPanel input:not([readonly]), #wiFormPanel textarea, #wiFormPanel select').forEach(function(i) { i.value = ''; });
+    document.getElementById('wi_idChecked').checked = false;
     document.getElementById('wiReceiptQr').innerHTML = '';
     document.getElementById('wiError').classList.add('hidden');
     document.getElementById('wiFormPanel').classList.remove('hidden');

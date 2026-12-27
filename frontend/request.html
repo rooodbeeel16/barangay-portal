@@ -267,7 +267,7 @@
       </div>
       <div class="mb-5 max-w-xs">
         <label for="suffix" class="block text-sm font-semibold text-gray-700 mb-1.5">Suffix <span class="text-gray-500 font-normal text-xs">(optional)</span></label>
-        <input type="text" id="suffix" autocomplete="honorific-suffix"
+        <input type="text" id="suffix" maxlength="20" autocomplete="honorific-suffix"
           class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition"
           placeholder="Jr., Sr., III">
       </div>
@@ -420,6 +420,59 @@
         </div>
       </div>
 
+      <div class="form-section">
+        <h3>Valid ID</h3>
+        <div class="form-body">
+      <p class="text-sm text-gray-600 mb-4">Upload a clear photo of your ID. Staff will compare it with the original when you pick up your document.
+        <strong>No ID?</strong> Visit the barangay hall and staff will encode your request.</p>
+      <div class="mb-4 max-w-xs">
+        <label for="idType" class="block text-sm font-semibold text-gray-700 mb-1.5">ID Type <span class="text-red-500">*</span></label>
+        <select id="idType" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white" onchange="vf('idType')" onblur="vf('idType')">
+          <option value="">Select ID type</option>
+          <option value="National ID (PhilSys)">National ID (PhilSys)</option>
+          <option value="Driver&#39;s License">Driver&#39;s License</option>
+          <option value="Passport">Passport</option>
+          <option value="UMID">UMID</option>
+          <option value="PhilHealth ID">PhilHealth ID</option>
+          <option value="Postal ID">Postal ID</option>
+          <option value="Voter&#39;s ID">Voter&#39;s ID</option>
+          <option value="Senior Citizen ID">Senior Citizen ID</option>
+          <option value="PWD ID">PWD ID</option>
+          <option value="School ID">School ID</option>
+          <option value="Other government ID">Other government ID</option>
+        </select>
+        <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idType-err">
+            <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please select your ID type.</span>
+          </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label for="idFront" class="block text-sm font-semibold text-gray-700 mb-1.5">Front of ID <span class="text-red-500">*</span></label>
+          <input type="file" id="idFront" accept="image/jpeg,image/png" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white" onchange="pickIdPhoto('idFront')">
+          <img id="idFront-preview" alt="Preview of the front of your ID" class="hidden mt-2 max-h-32 rounded-lg border border-gray-200">
+          <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idFront-err">
+            <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please attach a photo of the front of your ID.</span>
+          </p>
+        </div>
+        <div>
+          <label for="idBack" class="block text-sm font-semibold text-gray-700 mb-1.5">Back of ID <span class="text-gray-500 font-normal text-xs">(optional)</span></label>
+          <input type="file" id="idBack" accept="image/jpeg,image/png" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white" onchange="pickIdPhoto('idBack')">
+          <img id="idBack-preview" alt="Preview of the back of your ID" class="hidden mt-2 max-h-32 rounded-lg border border-gray-200">
+          <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idBack-err">
+            <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please choose a JPG or PNG photo.</span>
+          </p>
+        </div>
+      </div>
+      <label class="flex items-start gap-3 cursor-pointer">
+        <input type="checkbox" id="idConsent" class="mt-0.5 w-4 h-4 accent-[#17365c] flex-shrink-0" onchange="vf('idConsent')">
+        <span class="text-sm text-gray-700 leading-relaxed">I agree that Barangay Sirangan may keep a copy of my ID to verify this request, as allowed by the Data Privacy Act of 2012. Only barangay staff can see it. It is deleted 30 days after my request is released or rejected, or 90 days after it is ready if I don't pick it up.</span>
+      </label>
+      <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idConsent-err">
+            <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Your consent is needed to submit online.</span>
+          </p>
+        </div>
+      </div>
+
       <div id="step2Error" class="hidden mt-4 items-center gap-2 text-red-600 text-sm bg-red-50 border border-red-100 rounded-xl px-4 py-3">
         <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i>
         <span id="step2ErrorText">Please fix the errors above before continuing.</span>
@@ -498,7 +551,12 @@
           <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Purpose</div>
           <div class="font-semibold text-gray-800" id="rev-purpose"></div>
         </div>
+        <div class="bg-gray-50 rounded-xl p-3 col-span-2 sm:col-span-3">
+          <div class="text-xs text-gray-500 uppercase font-semibold mb-0.5">Valid ID</div>
+          <div class="font-semibold text-gray-800" id="rev-id"></div>
+        </div>
       </div>
+      <p class="text-sm text-gray-700 mt-4"><i class="fa-solid fa-id-card text-navy mr-1"></i> Bring the same valid ID you uploaded and your Tracking ID. If someone else will pick up, they need your authorization letter, their own ID and a copy of yours.</p>
     </div>
 
     <!-- Certification -->
@@ -582,6 +640,8 @@
         <i class="fa-solid fa-triangle-exclamation mt-0.5 flex-shrink-0"></i>
         <span><strong>Keep your Tracking ID safe!</strong> You will need it to track your request or pick up your document at the barangay hall.</span>
       </div>
+
+      <p class="text-sm text-gray-700 mb-5 text-left"><i class="fa-solid fa-id-card text-navy mr-1"></i> <strong>At pickup:</strong> Bring the same valid ID you uploaded and your Tracking ID. If someone else will pick up, they need your authorization letter, their own ID and a copy of yours.</p>
 
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <button id="printSlipBtn" type="button" onclick="printSlip()" class="inline-flex items-center justify-center gap-2 bg-navy text-white px-6 py-3 rounded-xl font-semibold hover:bg-navy-dark transition">
@@ -720,8 +780,58 @@
     purpose: function (v) {
       if (v.trim().length < 5) return 'Purpose must be at least 5 characters.';
       return null;
-    }
+    },
+    idType:  function (v) { return v ? null : 'Please select your ID type.'; },
+    idFront: function () { return idPhotos.idFront ? null : 'Please attach a photo of the front of your ID.'; },
+    idConsent: function () { return document.getElementById('idConsent').checked ? null : 'Your consent is needed to submit online.'; }
   };
+
+  /* ---- ID photos: shrunk here so large phone pictures still upload ---- */
+  var idPhotos = { idFront: null, idBack: null };
+
+  async function shrinkPhoto(file) {
+    var bitmap = await createImageBitmap(file);
+    var scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    var canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; // transparent PNGs would otherwise turn black as JPEG
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not read photo')); }, 'image/jpeg', 0.85);
+    });
+  }
+
+  // Holds the pending shrink so "Review" can wait for it
+  var idWork = { idFront: Promise.resolve(), idBack: Promise.resolve() };
+
+  function pickIdPhoto(id) {
+    var file = document.getElementById(id).files[0];
+    var preview = document.getElementById(id + '-preview');
+    var errEl = document.getElementById(id + '-err');
+    idPhotos[id] = null;
+    preview.classList.add('hidden');
+    errEl.classList.remove('show');
+    if (!file) return;
+    idWork[id] = (async function () {
+      try {
+        if (!/^image\/(jpeg|png)$/.test(file.type)) throw new Error('Please choose a JPG or PNG photo.');
+        var blob = await shrinkPhoto(file);
+        if (blob.size > 2 * 1024 * 1024) throw new Error('That photo is too large. Please take a smaller one.');
+        if (document.getElementById(id).files[0] !== file) return; // replaced meanwhile
+        idPhotos[id] = blob;
+        URL.revokeObjectURL(preview.src);
+        preview.src = URL.createObjectURL(blob);
+        preview.classList.remove('hidden'); vf(id);
+      } catch (e) {
+        document.getElementById(id).value = '';
+        errEl.querySelector('span').textContent = /JPG|large/.test(e.message) ? e.message : 'That photo could not be read. Please try another.';
+        errEl.classList.add('show');
+      }
+    })();
+  }
 
   function vf(id) {
     var el = document.getElementById(id);
@@ -742,7 +852,7 @@
   }
 
   function validateAllStep2() {
-    var fields = ['firstName','lastName','birthdate','gender','civilStatus','purok','contactNumber','emailAddress','purpose'];
+    var fields = ['firstName','lastName','birthdate','gender','civilStatus','purok','contactNumber','emailAddress','purpose','idType','idFront','idConsent'];
     return fields.reduce(function (ok, f) { return vf(f) && ok; }, true);
   }
 
@@ -788,7 +898,8 @@
     goToStep(2);
   }
 
-  function goToStep3() {
+  async function goToStep3() {
+    await Promise.all([idWork.idFront, idWork.idBack]);
     if (!validateAllStep2()) {
       var e = document.getElementById('step2Error');
       document.getElementById('step2ErrorText').textContent = 'Please fix the errors above before continuing.';
@@ -817,6 +928,9 @@
     document.getElementById('rev-email').textContent    = document.getElementById('emailAddress').value.trim();
     document.getElementById('rev-purpose').textContent  = document.getElementById('purpose').value.trim();
 
+    document.getElementById('rev-id').textContent      = document.getElementById('idType').value +
+      (idPhotos.idBack ? ' (front and back attached)' : ' (front attached)');
+
     document.getElementById('certifyCheck').checked = false;
     updateSubmitBtn();
     goToStep(3);
@@ -833,6 +947,9 @@
     });
     document.querySelectorAll('#step2 .field-error').forEach(function (e) { e.classList.remove('show'); });
     updateCounter();
+    ['idType','idFront','idBack'].forEach(function (id) { document.getElementById(id).value = ''; });
+    document.getElementById('idConsent').checked = false;
+    ['idFront','idBack'].forEach(function (id) { pickIdPhoto(id); });
     document.getElementById('step2Error').classList.add('hidden');
     document.getElementById('step2Error').classList.remove('flex');
   }
@@ -874,11 +991,18 @@
       purpose:       document.getElementById('purpose').value.trim(),
       contactNumber: document.getElementById('contactNumber').value.trim(),
       email:         document.getElementById('emailAddress').value.trim(),
-      isWalkIn:      false
+      isWalkIn:      false,
+      idType:        document.getElementById('idType').value,
+      idConsent:     document.getElementById('idConsent').checked
     };
 
+    var form = new FormData();
+    form.append('data', JSON.stringify(payload));
+    form.append('idFront', idPhotos.idFront, 'id-front.jpg');
+    if (idPhotos.idBack) form.append('idBack', idPhotos.idBack, 'id-back.jpg');
+
     try {
-      var res = await post('/requests', payload);
+      var res = await uploadFile('/requests', form);
       var trackingId = res.trackingId || res.tracking_id || '';
 
       document.getElementById('successTrackingId').textContent = trackingId;

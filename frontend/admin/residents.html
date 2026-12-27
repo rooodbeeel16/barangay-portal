@@ -266,7 +266,7 @@
     }
     document.getElementById('residentsTableBody').innerHTML = page.map(function(r) {
       var id = r.id || r._id || r.residentId || '';
-      var name = r.residentName || ((r.firstName || '') + ' ' + (r.lastName || '')).trim();
+      var name = r.residentName || ((r.firstName || '') + ' ' + (r.lastName || '') + ' ' + (r.suffix || '')).trim();
       var isBlacklisted = r.isBlacklisted || false;
       return '<tr class="border-t border-gray-50 hover:bg-blue-50 transition cursor-pointer ' + (isBlacklisted ? 'bg-red-50' : '') + '" onclick="openResidentModal(\'' + id + '\')">' +
         '<td class="px-4 py-3"><div class="flex items-center gap-3">' +
@@ -335,7 +335,8 @@
       var ln = (r.lastName || '').toLowerCase();
       var requests = all.filter(function(req) {
         return (req.firstName || '').toLowerCase() === fn &&
-               (req.lastName || '').toLowerCase() === ln;
+               (req.lastName || '').toLowerCase() === ln &&
+               (req.suffix || '').toLowerCase() === (r.suffix || '').toLowerCase();
       });
       renderResidentModal(r, requests);
     } catch(e) {
@@ -356,7 +357,7 @@
   }
 
   function renderResidentModal(r, requests) {
-    var name = r.residentName || ((r.firstName || '') + ' ' + (r.middleName ? r.middleName + ' ' : '') + (r.lastName || '')).trim();
+    var name = r.residentName || ((r.firstName || '') + ' ' + (r.middleName ? r.middleName + ' ' : '') + (r.lastName || '') + ' ' + (r.suffix || '')).trim();
     var id = r.id || r._id || r.residentId || '';
     var isBlacklisted = r.isBlacklisted || false;
     var initials = ((r.firstName || '?')[0] + (r.lastName || '?')[0]).toUpperCase();

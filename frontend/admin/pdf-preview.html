@@ -335,7 +335,7 @@
     if (overrideName !== null) return overrideName;
     if (data.residentName) return toTitleCase(data.residentName);
     var raw = ((data.firstName || '') + ' ' + (data.middleName ? data.middleName + ' ' : '') + (data.lastName || '')).trim();
-    return toTitleCase(raw);
+    return toTitleCase(raw) + (data.suffix ? ' ' + data.suffix : '');
   }
 
   function residentAddress(data) {

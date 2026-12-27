@@ -4,7 +4,9 @@ import { db } from '../config/firebase';
 import { generateTrackingId } from '../services/trackingId.service';
 import { generateQRCodeDataURL } from '../services/qrcode.service';
 import { sendRequestSubmittedEmail } from '../services/email.service';
-import { DOCUMENT_TYPES } from '../config/constants';
+import { DOCUMENT_TYPES, ID_TYPES, displayName } from '../config/constants';
+import { uploadIdImage, deleteIdImage, IdImage } from '../services/cloudinary.service';
+import multer from 'multer';
 import { z } from 'zod';
 import * as admin from 'firebase-admin';
 import rateLimit from 'express-rate-limit';
@@ -24,6 +26,7 @@ const baseRequestSchema = z.object({
   firstName: z.string().min(1).max(100),
   middleName: z.string().max(100).optional(),
   lastName: z.string().min(1).max(100),
+  suffix: z.string().trim().max(20).optional(),
   birthdate: z.string(),
   age: z.number().int().min(1).max(150),
   gender: z.enum(['Male', 'Female', 'Other']),
@@ -36,7 +39,41 @@ const baseRequestSchema = z.object({
     message: 'Invalid email address'
   }),
   isWalkIn: z.boolean().default(false),
+  idType: z.enum(ID_TYPES).optional(),
+  idConsent: z.boolean().optional(),
+  idChecked: z.boolean().optional(), // walk-ins: staff saw the physical ID
 });
+
+// Online requests arrive as multipart: the form fields as JSON in "data", plus the ID photos.
+// 2MB each keeps the whole body under Vercel's 4.5MB limit; the form shrinks photos first.
+const idUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 2, fields: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (['image/jpeg', 'image/png'].includes(file.mimetype)) cb(null, true);
+    else cb(new Error('Only JPG and PNG images are allowed'));
+  },
+}).fields([{ name: 'idFront', maxCount: 1 }, { name: 'idBack', maxCount: 1 }]);
+
+function readIdUpload(req: Request, res: Response, next: NextFunction): void {
+  if (!req.is('multipart/form-data')) {
+    next();
+    return;
+  }
+  idUpload(req, res, (err: any) => {
+    if (err) {
+      res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Each ID photo must be 2MB or smaller' : err.message });
+      return;
+    }
+    try {
+      req.body = JSON.parse(req.body.data);
+    } catch {
+      res.status(400).json({ error: 'Invalid form data' });
+      return;
+    }
+    next();
+  });
+}
 
 // Submit a new document request
 // Walk-ins must come from a signed-in staff member; everything else is public
@@ -51,7 +88,7 @@ function identifyWalkIn(req: Request, res: Response, next: NextFunction): void {
   });
 }
 
-router.post('/', identifyWalkIn, submitLimiter, async (req: Request, res: Response): Promise<void> => {
+router.post('/', readIdUpload, identifyWalkIn, submitLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const parsed = baseRequestSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -59,7 +96,23 @@ router.post('/', identifyWalkIn, submitLimiter, async (req: Request, res: Respon
       return;
     }
 
-    const data = parsed.data;
+    const { idType, idConsent, idChecked, ...data } = parsed.data;
+    const files = (req.files || {}) as { [field: string]: Express.Multer.File[] };
+    const idFront = files.idFront?.[0];
+    const idBack = files.idBack?.[0];
+
+    if (data.isWalkIn) {
+      if (!idChecked) {
+        res.status(400).json({ error: 'Check the resident\'s physical ID before submitting' });
+        return;
+      }
+    } else if (!idType || !idFront) {
+      res.status(400).json({ error: 'A valid ID is required. Choose the ID type and attach a photo of its front.' });
+      return;
+    } else if (!idConsent) {
+      res.status(400).json({ error: 'Consent to process your ID is required' });
+      return;
+    }
 
     // Check for duplicate pending request (wrapped so missing index won't crash submission)
     try {
@@ -68,15 +121,16 @@ router.post('/', identifyWalkIn, submitLimiter, async (req: Request, res: Respon
         .where('firstName', '==', data.firstName)
         .where('documentType', '==', data.documentType)
         .where('status', 'in', ['PENDING', 'FOR_SIGNATURE', 'READY_FOR_RELEASE'])
-        .limit(1)
         .get();
 
-      if (!existingQuery.empty) {
+      const plain = (s?: string) => (s || '').replace(/[.\s]/g, '').toLowerCase();
+      const existing = existingQuery.docs.find(d => plain(d.data().suffix) === plain(data.suffix));
+      if (existing) {
         res.status(409).json({
           error: 'Duplicate request',
           message: 'There is already a pending request for this document type under this name. Check your email for the Tracking ID, or visit the barangay hall.',
           // Only staff may see the existing ID
-          ...(res.locals.isStaff && { trackingId: existingQuery.docs[0].data().trackingId }),
+          ...(res.locals.isStaff && { trackingId: existing.data().trackingId }),
         });
         return;
       }
@@ -90,6 +144,19 @@ router.post('/', identifyWalkIn, submitLimiter, async (req: Request, res: Respon
 
     const trackingId = await generateTrackingId();
     const qrCodeDataUrl = await generateQRCodeDataURL(trackingId, process.env.FRONTEND_URL || 'http://localhost:3000');
+
+    const idImages: { front?: IdImage; back?: IdImage } = {};
+    if (!data.isWalkIn && idFront) {
+      try {
+        idImages.front = await uploadIdImage(idFront.buffer);
+        if (idBack) idImages.back = await uploadIdImage(idBack.buffer);
+      } catch (uploadErr) {
+        console.error('ID upload failed:', uploadErr);
+        await Promise.allSettled(Object.values(idImages).map(deleteIdImage));
+        res.status(502).json({ error: 'Your ID photo could not be saved. Please try again.' });
+        return;
+      }
+    }
 
     const requestData = {
       ...data,
@@ -107,15 +174,25 @@ router.post('/', identifyWalkIn, submitLimiter, async (req: Request, res: Respon
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       uploadedFiles: [],
       isBlacklisted: false,
+      ...(data.isWalkIn
+        ? { idCheckedAtEntry: true }
+        : { idType, idImages, idConsentAt: admin.firestore.Timestamp.now() }),
     };
 
-    const docRef = await db().collection('requests').add(requestData);
+    let docRef;
+    try {
+      docRef = await db().collection('requests').add(requestData);
+    } catch (saveErr) {
+      // Don't leave ID photos behind with no record pointing at them
+      await Promise.allSettled(Object.values(idImages).map(deleteIdImage));
+      throw saveErr;
+    }
 
     if (data.email) {
       try {
         await sendRequestSubmittedEmail(
           data.email,
-          `${data.firstName} ${data.lastName}`,
+          displayName(data),
           trackingId,
           DOCUMENT_TYPES[data.documentType as keyof typeof DOCUMENT_TYPES] || data.documentType,
         );

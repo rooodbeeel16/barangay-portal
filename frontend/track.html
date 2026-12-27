@@ -317,7 +317,7 @@
 
   function showResult(data) {
     document.getElementById('resultTrackingId').textContent = data.trackingId || '';
-    document.getElementById('resultName').textContent = data.residentName || ((data.firstName || '') + ' ' + (data.lastName || '')).trim() || 'N/A';
+    document.getElementById('resultName').textContent = data.residentName || ((data.firstName || '') + ' ' + (data.lastName || '') + ' ' + (data.suffix || '')).trim() || 'N/A';
     document.getElementById('resultDocType').textContent = getDocTypeLabel(data.documentType);
     document.getElementById('resultDate').textContent = Utils.formatDate(data.createdAt || data.submittedAt);
     // document.getElementById('resultPurpose').textContent = data.purpose || 'N/A';

@@ -10,7 +10,7 @@ import {
 import * as admin from 'firebase-admin';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
-import { DOCUMENT_TYPES } from '../config/constants';
+import { DOCUMENT_TYPES, displayName } from '../config/constants';
 import { lastNameMatches } from '../services/publicAccess.service';
 
 const router = Router();
@@ -251,7 +251,7 @@ router.post('/', bookingLimiter, async (req, res: Response): Promise<void> => {
       ...booking,
       requestId: doc.id,
       trackingId: request.trackingId,
-      residentName: `${request.firstName} ${request.lastName}`,
+      residentName: displayName(request),
       documentType: request.documentType,
     };
     const id = await createAppointment(appointment);

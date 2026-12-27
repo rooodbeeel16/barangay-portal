@@ -25,3 +25,47 @@ export function uploadImage(buffer: Buffer, folder: string, id?: string): Promis
     stream.end(buffer);
   });
 }
+
+/*
+ * Resident ID photos use Cloudinary's "authenticated" type: the file cannot be
+ * opened without a URL signed with our secret, and that URL never leaves the server.
+ */
+export interface IdImage {
+  publicId: string;
+  format: string;
+}
+
+export function uploadIdImage(buffer: Buffer): Promise<IdImage> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'barangay/ids',
+        type: 'authenticated',
+        resource_type: 'image',
+        allowed_formats: ['jpg', 'png'],
+        // Larger than other photos so the text on the ID stays readable
+        transformation: [{ width: 2000, height: 2000, crop: 'limit', quality: 'auto:good' }],
+      },
+      (err, result) => {
+        if (err || !result) return reject(err || new Error('Cloudinary upload failed'));
+        resolve({ publicId: result.public_id, format: result.format });
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+export async function downloadIdImage({ publicId, format }: IdImage): Promise<{ buffer: Buffer; contentType: string }> {
+  const url = cloudinary.url(publicId, { type: 'authenticated', sign_url: true, secure: true, format });
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Cloudinary download failed: ${res.status}`);
+  return {
+    buffer: Buffer.from(await res.arrayBuffer()),
+    contentType: res.headers.get('content-type') || 'image/jpeg',
+  };
+}
+
+export async function deleteIdImage({ publicId }: IdImage): Promise<void> {
+  const { result } = await cloudinary.uploader.destroy(publicId, { type: 'authenticated', invalidate: true });
+  if (result !== 'ok' && result !== 'not found') throw new Error(`Cloudinary delete failed: ${result}`);
+}

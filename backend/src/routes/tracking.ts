@@ -32,6 +32,7 @@ router.get('/:trackingId', trackingLimiter, async (req: Request, res: Response):
       documentType: data.documentType,
       firstName: data.firstName,
       lastName: data.lastName,
+      suffix: data.suffix,
       status: data.status,
       qrCodeDataUrl: data.qrCodeDataUrl,
       statusHistory: (data.statusHistory || []).map((h: any) => ({

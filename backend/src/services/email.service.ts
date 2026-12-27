@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { BARANGAY } from '../config/constants';
+import { BARANGAY, PICKUP_NOTE } from '../config/constants';
 
 const SENDER_NAME = 'Barangay Sirangan';
 
@@ -142,6 +142,7 @@ export async function sendStatusUpdateEmail(
       tableRow('New Status', `<strong style="color: #1e40af;">${statusLabel}</strong>`, true) +
       (remarks ? tableRow('Remarks', remarks) : '')
     )}
+    ${status === 'READY_FOR_RELEASE' ? `<p style="color: #374151;"><strong>${PICKUP_NOTE}</strong></p>` : ''}
     <p style="color: #374151;">Track your request: <a href="${process.env.FRONTEND_URL || 'http://localhost:3000'}/track.html?id=${trackingId}" style="color: #1e40af;">Click here</a></p>
   `;
   await sendMail(to, subject, buildEmailTemplate('Document Request Status Update', body));
@@ -239,7 +240,7 @@ export async function sendPickupAppointmentEmail(
       tableRow('Pickup Date', appointmentDate, true) +
       tableRow('Pickup Time', appointmentTime)
     )}
-    <p style="color: #374151;">Please bring a valid ID when claiming your document.</p>
+    <p style="color: #374151;">${PICKUP_NOTE}</p>
   `;
   await sendMail(to, subject, buildEmailTemplate('Document Pickup Appointment', body));
 }

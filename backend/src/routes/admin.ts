@@ -3,7 +3,9 @@ import { db } from '../config/firebase';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/auth.middleware';
 import { logAudit } from '../services/audit.service';
 import { sendStatusUpdateEmail } from '../services/email.service';
-import { STATUS_FLOW, DOCUMENT_TYPES } from '../config/constants';
+import { STATUS_FLOW, DOCUMENT_TYPES, displayName } from '../config/constants';
+import { downloadIdImage } from '../services/cloudinary.service';
+import { idExpiryFor, purgeExpiredIdsIfDue } from '../services/idRetention.service';
 import { z } from 'zod';
 import * as admin from 'firebase-admin';
 
@@ -12,6 +14,7 @@ const router = Router();
 // Get all requests with filters
 router.get('/requests', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
+    await purgeExpiredIdsIfDue();
     const { status, search, documentType } = req.query;
 
     const hasStatusFilter = typeof status === 'string' && status !== '' && status !== 'ALL';
@@ -76,6 +79,26 @@ router.get('/requests/:id', requireAuth, async (req: AuthRequest, res: Response)
   }
 });
 
+// Show a resident's ID photo to signed-in staff
+router.get('/requests/:id/id-image/:side', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { side } = req.params;
+    const doc = await db().collection('requests').doc(req.params.id).get();
+    const image = side === 'front' || side === 'back' ? doc.data()?.idImages?.[side] : undefined;
+    if (!image) {
+      res.status(404).json({ error: 'No ID photo' });
+      return;
+    }
+    const { buffer, contentType } = await downloadIdImage(image);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(buffer);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to load ID photo' });
+  }
+});
+
 // Bulk status update
 router.patch('/requests/bulk/status', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
@@ -92,6 +115,10 @@ router.patch('/requests/bulk/status', requireAuth, async (req: AuthRequest, res:
     }
 
     const { requestIds, newStatus, remarks } = parsed.data;
+    if (newStatus === 'RELEASED') {
+      res.status(400).json({ error: 'Release requests one at a time so each ID can be checked' });
+      return;
+    }
     const batch = db().batch();
     const historyEntry = {
       status: newStatus,
@@ -117,6 +144,7 @@ router.patch('/requests/bulk/status', requireAuth, async (req: AuthRequest, res:
         status: newStatus,
         statusHistory: admin.firestore.FieldValue.arrayUnion(historyEntry),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        ...idExpiryFor(newStatus),
       });
     }
 
@@ -144,6 +172,8 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
     const schema = z.object({
       newStatus: z.enum(['PENDING', 'FOR_SIGNATURE', 'READY_FOR_RELEASE', 'RELEASED', 'REJECTED']),
       remarks: z.string().max(500).optional(),
+      idChecked: z.boolean().optional(),
+      representativeName: z.string().trim().max(100).optional(),
     });
 
     const parsed = schema.safeParse(req.body);
@@ -152,7 +182,7 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
       return;
     }
 
-    const { newStatus, remarks } = parsed.data;
+    const { newStatus, remarks, idChecked, representativeName } = parsed.data;
     const docRef = db().collection('requests').doc(req.params.id);
     const doc = await docRef.get();
 
@@ -174,6 +204,12 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
       return;
     }
 
+    const releasing = newStatus === 'RELEASED';
+    if (releasing && !idChecked) {
+      res.status(400).json({ error: 'Check the physical ID before releasing this document' });
+      return;
+    }
+
     const historyEntry = {
       status: newStatus,
       timestamp: admin.firestore.Timestamp.now(),
@@ -186,6 +222,16 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
       status: newStatus,
       statusHistory: admin.firestore.FieldValue.arrayUnion(historyEntry),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      ...idExpiryFor(newStatus),
+      // Kept off statusHistory, which residents see when tracking
+      ...(releasing && {
+        idVerification: {
+          staffId: req.user!.uid,
+          staffName: req.user!.name,
+          at: historyEntry.timestamp,
+        },
+        representativeName: representativeName || '',
+      }),
     });
 
     // Send email notification if email provided
@@ -193,7 +239,7 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
       try {
         await sendStatusUpdateEmail(
           data.email,
-          `${data.firstName} ${data.lastName}`,
+          displayName(data),
           data.trackingId,
           DOCUMENT_TYPES[data.documentType as keyof typeof DOCUMENT_TYPES] || data.documentType,
           newStatus,
@@ -212,7 +258,8 @@ router.patch('/requests/:id/status', requireAuth, async (req: AuthRequest, res: 
       staffEmail: req.user!.email,
       requestId: req.params.id,
       trackingId: data.trackingId,
-      details: `Status changed: ${currentStatus} → ${newStatus}. Remarks: ${remarks || 'None'}`,
+      details: `Status changed: ${currentStatus} → ${newStatus}. Remarks: ${remarks || 'None'}`
+        + (releasing ? `. Physical ID checked${representativeName ? `; picked up by ${representativeName}` : ''}` : ''),
       ipAddress: req.ip,
     });
 
@@ -285,7 +332,7 @@ router.get('/residents', requireAuth, async (_req: AuthRequest, res: Response): 
 
     snapshot.docs.forEach(doc => {
       const d = doc.data();
-      const key = `${d.firstName}_${d.lastName}_${d.birthdate}`;
+      const key = `${d.firstName}_${d.lastName}_${d.suffix || ''}_${d.birthdate}`;
       if (!seen.has(key)) {
         seen.add(key);
         residents.push({
@@ -293,6 +340,7 @@ router.get('/residents', requireAuth, async (_req: AuthRequest, res: Response): 
           firstName: d.firstName,
           middleName: d.middleName,
           lastName: d.lastName,
+          suffix: d.suffix,
           birthdate: d.birthdate,
           age: d.age,
           gender: d.gender,
@@ -303,7 +351,7 @@ router.get('/residents', requireAuth, async (_req: AuthRequest, res: Response): 
           isBlacklisted: d.isBlacklisted || false,
           totalRequests: snapshot.docs.filter(d2 => {
             const d2data = d2.data();
-            return `${d2data.firstName}_${d2data.lastName}_${d2data.birthdate}` === key;
+            return `${d2data.firstName}_${d2data.lastName}_${d2data.suffix || ''}_${d2data.birthdate}` === key;
           }).length,
         });
       }
