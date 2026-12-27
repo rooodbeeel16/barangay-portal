@@ -1,4 +1,41 @@
 /* admin-shell.js — theme switch, phone drawer and phone-friendly tables for admin pages. */
+// Confirmation modal. Resolves true when confirmed, false on Cancel, Escape or a click outside.
+function confirmDialog(options) {
+  return new Promise(function (resolve) {
+    var dialog = document.createElement('dialog');
+    dialog.className = 'confirm-dialog' + (options.danger ? ' is-danger' : '');
+    dialog.setAttribute('aria-labelledby', 'confirmDialogTitle');
+    dialog.setAttribute('aria-describedby', 'confirmDialogMessage');
+    dialog.innerHTML =
+      '<div class="confirm-body">' +
+        '<div class="confirm-icon"><i class="fa-solid ' + (options.danger ? 'fa-triangle-exclamation' : 'fa-circle-question') + '" aria-hidden="true"></i></div>' +
+        '<h3 id="confirmDialogTitle"></h3>' +
+        '<p id="confirmDialogMessage"></p>' +
+        '<div class="confirm-actions">' +
+          '<button type="button" class="confirm-cancel" autofocus>Cancel</button>' +
+          '<button type="button" class="confirm-ok"></button>' +
+        '</div>' +
+      '</div>';
+    // textContent, so names typed by users are never read as HTML
+    dialog.querySelector('h3').textContent = options.title;
+    dialog.querySelector('p').textContent = options.message;
+    dialog.querySelector('.confirm-ok').textContent = options.confirmText || 'Confirm';
+
+    dialog.querySelector('.confirm-cancel').addEventListener('click', function () { dialog.close(); });
+    dialog.querySelector('.confirm-ok').addEventListener('click', function () { dialog.close('ok'); });
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    // Keep Escape from also closing whatever is open behind this dialog
+    dialog.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });
+    dialog.addEventListener('close', function () {
+      dialog.remove();
+      resolve(dialog.returnValue === 'ok');
+    });
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  });
+}
+
 (function () {
   var sidebar = document.querySelector('aside');
 
@@ -27,6 +64,34 @@
   document.body.classList.add('has-admin-shell');
   sidebar.classList.add('admin-sidebar-el');
   sidebar.id = sidebar.id || 'adminSidebar';
+
+  // Desktop: shrink the sidebar to icons only, remembered across pages
+  var collapse = document.createElement('button');
+  collapse.type = 'button';
+  collapse.className = 'nav-collapse';
+  collapse.innerHTML = '<i class="fa-solid" aria-hidden="true"></i>';
+  var syncCollapse = function () {
+    var collapsed = document.documentElement.classList.contains('nav-collapsed');
+    var label = collapsed ? 'Expand menu' : 'Collapse menu';
+    collapse.setAttribute('aria-label', label);
+    collapse.setAttribute('aria-expanded', String(!collapsed));
+    collapse.title = label;
+    collapse.querySelector('i').className = 'fa-solid ' + (collapsed ? 'fa-angles-right' : 'fa-angles-left');
+    // With the text hidden, the name shows as a tooltip instead
+    sidebar.querySelectorAll('.nav-link').forEach(function (link) {
+      if (collapsed) link.title = link.textContent.trim();
+      else link.removeAttribute('title');
+    });
+  };
+  collapse.addEventListener('click', function () {
+    var collapsed = document.documentElement.classList.toggle('nav-collapsed');
+    try { localStorage.setItem('adminNavCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+    syncCollapse();
+    window.dispatchEvent(new Event('resize')); // charts and the document preview refit
+  });
+  syncCollapse();
+  var brand = sidebar.firstElementChild;
+  (brand.firstElementChild || brand).appendChild(collapse);
 
   var button = document.createElement('button');
   button.type = 'button';

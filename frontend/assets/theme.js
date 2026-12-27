@@ -22,6 +22,7 @@ tailwind.config = {
   if (location.pathname.indexOf('/admin/') === -1 && !document.documentElement.hasAttribute('data-themed')) return;
   var KEY = 'adminTheme';
   var root = document.documentElement;
+  try { if (localStorage.getItem('adminNavCollapsed') === '1') root.classList.add('nav-collapsed'); } catch (e) {}
   var device = window.matchMedia('(prefers-color-scheme: dark)');
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function apply() {

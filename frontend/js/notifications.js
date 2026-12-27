@@ -707,9 +707,6 @@
     // Reset delay on successful connection
     _sseReconnectDelay = 3000;
 
-    // Set live indicator
-    _sseSetLive(true);
-
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buf = '';
@@ -737,49 +734,17 @@
       }
     } catch (err) {
       if (err && err.name === 'AbortError') return;
-    } finally {
-      _sseSetLive(false);
     }
 
     _sseScheduleReconnect();
   }
 
   function _sseScheduleReconnect() {
-    _sseSetLive(false);
     _sseReconnectTimer = setTimeout(() => {
       connectSSE();
     }, _sseReconnectDelay);
     // Exponential back-off, capped at 30 s
     _sseReconnectDelay = Math.min(_sseReconnectDelay * 2, 30_000);
-  }
-
-  function _sseSetLive(live) {
-    const dot = document.getElementById('notifLiveDot');
-    if (!dot) return;
-    dot.style.background = live ? '#10b981' : '#9ca3af';
-    dot.title = live ? 'Real-time updates active' : 'Reconnecting…';
-  }
-
-  // Inject live indicator dot next to bell after panel is built
-  function _injectLiveDot() {
-    const container = document.getElementById(NOTIF_CONTAINER_ID);
-    if (!container || document.getElementById('notifLiveDot')) return;
-    const dot = document.createElement('span');
-    dot.id = 'notifLiveDot';
-    dot.title = 'Connecting…';
-    Object.assign(dot.style, {
-      position: 'absolute',
-      bottom: '0px',
-      left: '0px',
-      width: '8px',
-      height: '8px',
-      borderRadius: '50%',
-      background: '#9ca3af',
-      border: '1.5px solid #fff',
-      pointerEvents: 'none',
-    });
-    container.style.position = 'relative';
-    container.appendChild(dot);
   }
 
   // ── History Modal ────────────────────────────────────────────────────────────
@@ -994,7 +959,6 @@
     if (!document.getElementById(NOTIF_CONTAINER_ID)) return;
     buildStyles();
     buildPanel();
-    _injectLiveDot();
 
     // Initial load — set to -1 so the ring check is suppressed on first fetch.
     previousUnreadCount = -1;

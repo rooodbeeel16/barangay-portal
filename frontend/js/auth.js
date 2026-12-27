@@ -37,6 +37,8 @@ const AuthService = {
   },
 
   async logout() {
+    if (typeof confirmDialog === 'function' &&
+        !await confirmDialog({ title: 'Sign Out', message: 'Are you sure you want to sign out?', confirmText: 'Sign Out', danger: true })) return;
     await firebase.auth().signOut();
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
