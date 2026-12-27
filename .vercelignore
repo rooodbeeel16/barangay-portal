@@ -1,0 +1,6 @@
+.env
+backend/.env
+backend/src/config/serviceAccount.json
+uploads
+backend/uploads
+*.log
