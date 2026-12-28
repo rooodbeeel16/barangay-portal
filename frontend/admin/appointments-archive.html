@@ -28,36 +28,36 @@
 
 <!-- ── Delete Archive Record Modal ── -->
 <div id="deleteArchiveModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteArchiveModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-trash text-red-500 text-lg"></i>
-      </div>
-      <h3 id="deleteArchiveModalTitle" class="text-base font-bold text-gray-800">Delete Archived Record</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="deleteArchiveModalTitle" class="dlg-title"><i class="fa-solid fa-trash" aria-hidden="true"></i>Delete Archived Record</h3>
+      <button type="button" onclick="closeDeleteModal()" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-2">This will <strong>permanently delete</strong> this archived appointment record.</p>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-2">This will <strong>permanently delete</strong> this archived appointment record.</p>
     <p class="text-xs text-gray-500 mb-6">This action cannot be undone.</p>
-    <div class="flex gap-3">
-      <button onclick="closeDeleteModal()" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmDeleteArchive()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-trash mr-1"></i>Delete Forever</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeDeleteModal()" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmDeleteArchive()" class="dlg-btn dlg-danger"><i class="fa-solid fa-trash mr-1"></i>Delete Forever</button>
     </div>
   </div>
 </div>
 
 <!-- ── Purge Confirm Modal ── -->
 <div id="purgeModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="purgeModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-broom text-orange-500 text-lg"></i>
-      </div>
-      <h3 id="purgeModalTitle" class="text-base font-bold text-gray-800">Purge Expired Records</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="purgeModalTitle" class="dlg-title"><i class="fa-solid fa-broom" aria-hidden="true"></i>Purge Expired Records</h3>
+      <button type="button" onclick="closePurgeModal()" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-2">This will permanently delete all archived records whose 3-month retention period has expired.</p>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-2">This will permanently delete all archived records whose 3-month retention period has expired.</p>
     <p class="text-xs text-gray-500 mb-6">This action cannot be undone.</p>
-    <div class="flex gap-3">
-      <button onclick="closePurgeModal()" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmPurge()" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-broom mr-1"></i>Purge Expired</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closePurgeModal()" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmPurge()" class="dlg-btn dlg-primary"><i class="fa-solid fa-broom mr-1"></i>Purge Expired</button>
     </div>
   </div>
 </div>

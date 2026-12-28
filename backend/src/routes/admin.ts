@@ -6,6 +6,7 @@ import { sendStatusUpdateEmail } from '../services/email.service';
 import { STATUS_FLOW, DOCUMENT_TYPES, displayName } from '../config/constants';
 import { downloadIdImage } from '../services/cloudinary.service';
 import { idExpiryFor, purgeExpiredIdsIfDue } from '../services/idRetention.service';
+import { archiveFields, runRetentionIfDue } from '../services/retention.service';
 import { z } from 'zod';
 import * as admin from 'firebase-admin';
 
@@ -15,7 +16,9 @@ const router = Router();
 router.get('/requests', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     await purgeExpiredIdsIfDue();
+    await runRetentionIfDue();
     const { status, search, documentType } = req.query;
+    const archived = req.query.archived === 'true';
 
     const hasStatusFilter = typeof status === 'string' && status !== '' && status !== 'ALL';
     const hasDocTypeFilter = typeof documentType === 'string' && documentType !== '' && documentType !== 'ALL';
@@ -29,24 +32,14 @@ router.get('/requests', requireAuth, async (req: AuthRequest, res: Response): Pr
       query = query.where('documentType', '==', documentType);
     }
 
-    // Only use orderBy when there are no equality filters to avoid requiring
-    // a composite index that may not exist in the Firestore project.
-    if (!hasStatusFilter && !hasDocTypeFilter) {
-      query = query.orderBy('createdAt', 'desc').limit(100);
-    }
-
     const snapshot = await query.get();
     let requests: any[] = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-    // Sort and cap client-side when Firestore orderBy was skipped
-    if (hasStatusFilter || hasDocTypeFilter) {
-      requests.sort((a, b) => {
-        const aTime: number = a.createdAt?.seconds ?? 0;
-        const bTime: number = b.createdAt?.seconds ?? 0;
-        return bTime - aTime;
-      });
-      requests = requests.slice(0, 100);
-    }
+    // Sorted and filtered here: Firestore would need composite indexes, and
+    // cannot query for a field that older records do not have
+    requests = requests
+      .filter(r => Boolean(r.archivedAt) === archived)
+      .sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
 
     // Client-side search filter
     if (typeof search === 'string' && search !== '') {
@@ -58,10 +51,57 @@ router.get('/requests', requireAuth, async (req: AuthRequest, res: Response): Pr
       );
     }
 
+    requests = requests.slice(0, 100);
+
     res.json({ requests, total: requests.length });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch requests' });
+  }
+});
+
+// Archive or restore a finished request
+router.patch('/requests/:id/archive', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const parsed = z.object({ archived: z.boolean() }).safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid archive request' });
+      return;
+    }
+    const { archived } = parsed.data;
+    const docRef = db().collection('requests').doc(req.params.id);
+    const data = (await docRef.get()).data();
+    if (!data) {
+      res.status(404).json({ error: 'Request not found' });
+      return;
+    }
+    if (archived && !['RELEASED', 'REJECTED'].includes(data.status)) {
+      res.status(400).json({ error: 'Only Released or Rejected requests can be archived' });
+      return;
+    }
+
+    await docRef.update(archived ? archiveFields() : {
+      archivedAt: admin.firestore.FieldValue.delete(),
+      deleteAfter: admin.firestore.FieldValue.delete(),
+      // Restarts the countdown, so it is not archived again right away
+      restoredAt: admin.firestore.Timestamp.now(),
+    });
+
+    await logAudit({
+      action: archived ? 'REQUEST_ARCHIVED' : 'REQUEST_RESTORED',
+      staffId: req.user!.uid,
+      staffName: req.user!.name,
+      staffEmail: req.user!.email,
+      requestId: req.params.id,
+      trackingId: data.trackingId,
+      details: `Request ${data.trackingId} ${archived ? 'archived' : 'restored'}`,
+      ipAddress: req.ip,
+    });
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to update archive' });
   }
 });
 

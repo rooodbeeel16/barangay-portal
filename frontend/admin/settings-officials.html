@@ -296,9 +296,9 @@
   async function handleOfficialImageUpload(key, input) {
     if (!input.files || !input.files[0]) return;
     var formData = new FormData();
-    formData.append('file', input.files[0]);
     try {
       Utils.showToast('Uploading…', 'info');
+      formData.append('file', await Utils.shrinkPhoto(input.files[0]), 'photo.jpg');
       var result = await uploadFile('/uploads/official-image', formData);
       if (!officialsData[key]) officialsData[key] = {};
       officialsData[key].imageUrl = result.url;
@@ -365,9 +365,9 @@
   async function handleMemberImageUpload(listKey, index, input) {
     if (!input.files || !input.files[0]) return;
     var formData = new FormData();
-    formData.append('file', input.files[0]);
     try {
       Utils.showToast('Uploading…', 'info');
+      formData.append('file', await Utils.shrinkPhoto(input.files[0]), 'photo.jpg');
       var result = await uploadFile('/uploads/official-image', formData);
       if (officialsData[listKey] && officialsData[listKey][index] !== undefined) {
         officialsData[listKey][index].imageUrl = result.url;

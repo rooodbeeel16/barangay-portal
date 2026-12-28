@@ -11,6 +11,23 @@ const Utils = {
       `<option value="${key}"${key === selected ? ' selected' : ''}>${p.label}</option>`).join('');
   },
 
+  // Large phone pictures are over the server's upload limit, so shrink them first
+  async shrinkPhoto(file, maxSide = 800) {
+    const bitmap = await createImageBitmap(file).catch(() => {
+      throw new Error('This file is not a readable JPG or PNG image');
+    });
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; // transparent PNGs would otherwise turn black as JPEG
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve, reject) => canvas.toBlob(
+      b => b ? resolve(b) : reject(new Error('Could not read photo')), 'image/jpeg', 0.85));
+  },
+
   formatDate(timestamp) {
     if (!timestamp) return 'N/A';
     const date = timestamp.seconds ? new Date(timestamp.seconds * 1000)

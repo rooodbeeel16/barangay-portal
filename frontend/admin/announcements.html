@@ -120,19 +120,14 @@
 
 <!-- New / Edit Announcement Modal (bottom sheet on phones) -->
 <div id="annModal" onclick="if (event.target === this) closeModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-end sm:items-center justify-center p-2 sm:p-4">
-<div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-full flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-box dlg bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-full flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <!-- Header -->
-  <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-navy">
-    <div class="flex items-center gap-2">
-      <i class="fa-solid fa-bullhorn text-white/80 text-sm"></i>
-      <h2 class="font-bold text-white text-base" id="modalTitle">New Announcement</h2>
-    </div>
-    <button type="button" onclick="closeModal()" aria-label="Close" class="text-white/70 hover:text-white transition text-lg w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/10">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
+  <div class="dlg-head">
+    <h2 class="dlg-title"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span id="modalTitle">New Announcement</span></h2>
+    <button type="button" onclick="closeModal()" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   </div>
   <!-- Body -->
-  <div class="flex-1 min-h-0 overflow-y-auto px-6 py-6">
+  <div class="dlg-body">
     <input type="hidden" id="editId">
     <div class="space-y-5">
       <div>
@@ -164,9 +159,9 @@
     </div>
   </div>
   <!-- Footer -->
-  <div class="px-6 py-4 border-t border-gray-100 flex gap-3">
-    <button onclick="closeModal()" class="flex-1 border border-gray-300 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-    <button onclick="saveAnnouncement()" id="saveBtn" class="flex-1 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition" style="background:#0f2744">Save Announcement</button>
+  <div class="dlg-foot">
+    <button onclick="closeModal()" class="dlg-btn dlg-cancel">Cancel</button>
+    <button onclick="saveAnnouncement()" id="saveBtn" class="dlg-btn dlg-primary">Save Announcement</button>
   </div>
 </div>
 </div>

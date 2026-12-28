@@ -89,7 +89,11 @@
     </header>
     <div class="p-6 space-y-5 flex-1">
       <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 mb-5">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+          <select id="filterView" onchange="applyFilters()" aria-label="Active or archived requests" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+            <option value="">Active Requests</option>
+            <option value="archived">Archived</option>
+          </select>
           <select id="filterStatus" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
             <option value="">All Statuses</option>
             <option value="PENDING">Pending</option>
@@ -123,6 +127,7 @@
         </div> -->
       </div>
       <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <p id="archiveNote" class="hidden px-4 py-3 text-xs text-gray-500 border-b border-gray-100">Archived requests are permanently deleted one year after archiving. Restore a request to keep it.</p>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
@@ -132,10 +137,11 @@
                 <th class="px-4 py-3 text-left">Document Type</th>
                 <th class="px-4 py-3 text-left">Status</th>
                 <th class="px-4 py-3 text-left">Date Submitted</th>
+                <th class="px-4 py-3 text-right"><span class="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody id="requestsTableBody">
-              <tr><td colspan="7" class="px-5 py-4">
+              <tr><td colspan="6" class="px-5 py-4">
                 <div class="space-y-2.5">
                   <div class="skeleton h-4 rounded"></div>
                   <div class="skeleton h-4 rounded w-11/12"></div>
@@ -161,17 +167,17 @@
 </div>
 <!-- Walk-in Entry Modal (bottom sheet on phones) -->
 <div id="wiModal" onclick="if (event.target === this) closeWalkInModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-end sm:items-center justify-center p-2 sm:p-4">
-<div class="modal-box bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-full flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="wiModalTitle" style="font-family:'Public Sans',sans-serif">
-  <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-[#0b1929] flex-shrink-0">
+<div class="modal-box dlg bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-full flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="wiModalTitle" style="font-family:'Public Sans',sans-serif">
+  <div class="dlg-head">
     <div>
-      <h2 id="wiModalTitle" class="text-base font-bold text-white"><i class="fa-solid fa-person-walking mr-2 text-amber-400"></i>Walk-in Request Entry</h2>
-      <p class="text-xs text-blue-300 mt-0.5">Encode requests for residents physically present at the barangay hall.</p>
+      <h2 id="wiModalTitle" class="dlg-title"><i class="fa-solid fa-person-walking" aria-hidden="true"></i>Walk-in Request Entry</h2>
+      <p class="dlg-sub">Encode requests for residents physically present at the barangay hall.</p>
     </div>
-    <button type="button" id="wiCloseBtn" onclick="closeWalkInModal()" aria-label="Close" class="text-white/60 hover:text-white transition text-xl leading-none w-8 h-8 flex-shrink-0">&times;</button>
+    <button type="button" id="wiCloseBtn" onclick="closeWalkInModal()" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   </div>
 
   <!-- Success Receipt -->
-  <div id="wiReceiptPanel" class="hidden flex-1 min-h-0 overflow-y-auto p-6">
+  <div id="wiReceiptPanel" class="hidden dlg-body">
     <div class="text-center mb-6">
       <div class="text-5xl mb-3 text-green-500"><i class="fa-solid fa-circle-check"></i></div>
       <h3 class="text-xl font-bold text-green-700">Walk-in Request Submitted!</h3>
@@ -190,7 +196,7 @@
   </div>
 
   <!-- Form -->
-  <div id="wiFormPanel" class="flex-1 min-h-0 overflow-y-auto p-6">
+  <div id="wiFormPanel" class="dlg-body">
     <div class="mb-5">
       <label class="block text-sm font-semibold text-gray-700 mb-2">Document Type <span class="text-red-500">*</span></label>
       <div class="grid grid-cols-3 gap-2" id="wiDocCards">
@@ -278,8 +284,8 @@
   </div>
 
   <!-- Footer -->
-  <div id="wiFormFooter" class="px-6 py-4 border-t border-gray-100 flex-shrink-0">
-    <button onclick="submitWalkIn()" id="wiSubmitBtn" class="w-full bg-navy text-white py-3 rounded-xl font-bold hover:bg-navy-dark transition text-sm"><i class="fa-solid fa-circle-check mr-2"></i>Submit Walk-in Request</button>
+  <div id="wiFormFooter" class="dlg-foot">
+    <button onclick="submitWalkIn()" id="wiSubmitBtn" class="dlg-btn dlg-primary"><i class="fa-solid fa-circle-check mr-2"></i>Submit Walk-in Request</button>
   </div>
 </div>
 </div>
@@ -346,7 +352,10 @@
     var status = document.getElementById('filterStatus').value;
     var docType = document.getElementById('filterDocType').value;
     var search = document.getElementById('filterSearch').value.trim();
+    var archived = document.getElementById('filterView').value === 'archived';
+    document.getElementById('archiveNote').classList.toggle('hidden', !archived);
     var params = [];
+    if (archived) params.push('archived=true');
     if (status) params.push('status=' + status);
     if (docType) params.push('documentType=' + docType);
     if (search) params.push('search=' + encodeURIComponent(search));
@@ -360,14 +369,14 @@
       currentPage = 1;
     } catch(e) {
       console.error('loadRequests API error:', e);
-      tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-red-400">Failed to load requests: ' + (e.message || 'Unknown error') + '</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-red-400">Failed to load requests: ' + (e.message || 'Unknown error') + '</td></tr>';
       return;
     }
     try {
       renderTable();
     } catch(e) {
       console.error('renderTable error:', e);
-      tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-red-400">Error rendering table: ' + (e.message || 'Unknown error') + '</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-red-400">Error rendering table: ' + (e.message || 'Unknown error') + '</td></tr>';
     }
   }
 
@@ -380,7 +389,7 @@
     document.getElementById('prevBtn').disabled = currentPage <= 1;
     document.getElementById('nextBtn').disabled = start + pageSize >= total;
     if (!page.length) {
-      document.getElementById('requestsTableBody').innerHTML = '<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">No requests found.</td></tr>';
+      document.getElementById('requestsTableBody').innerHTML = '<tr><td colspan="6" class="px-4 py-10 text-center text-gray-500">No requests found.</td></tr>';
       return;
     }
     document.getElementById('requestsTableBody').innerHTML = page.map(function(r) {
@@ -396,8 +405,29 @@
         '<td class="px-4 py-3 text-gray-600 text-xs">' + docLabel + '</td>' +
         '<td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ' + statusClass + '">' + statusLabel + '</span></td>' +
         '<td class="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">' + Utils.formatDate(r.createdAt || r.submittedAt) + '</td>' +
+        '<td class="px-4 py-3 text-right whitespace-nowrap">' + archiveCell(r, id) + '</td>' +
         '</tr>';
     }).join('');
+  }
+
+  function archiveCell(r, id) {
+    var button = function (archive, icon, label) {
+      return '<button type="button" onclick="event.stopPropagation(); setArchived(\'' + id + '\', ' + archive + ')" class="text-xs font-semibold text-gray-600 border border-gray-200 rounded-lg px-2.5 py-1 hover:bg-gray-100"><i class="fa-solid ' + icon + ' mr-1"></i>' + label + '</button>';
+    };
+    if (r.archivedAt) {
+      return '<span class="text-xs text-gray-500 mr-3">Deletes ' + Utils.formatDate(r.deleteAfter) + '</span>' + button(false, 'fa-rotate-left', 'Restore');
+    }
+    return r.status === 'RELEASED' || r.status === 'REJECTED' ? button(true, 'fa-box-archive', 'Archive') : '';
+  }
+
+  async function setArchived(id, archived) {
+    try {
+      await patch('/admin/requests/' + id + '/archive', { archived: archived });
+      Utils.showToast(archived ? 'Request archived' : 'Request restored', 'success');
+      loadRequests();
+    } catch (e) {
+      Utils.showToast(e.message || 'Could not update the request', 'error');
+    }
   }
 
   function applyFilters() { loadRequests(); }

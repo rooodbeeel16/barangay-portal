@@ -76,15 +76,14 @@
 <section class="page-head">
   <div class="max-w-3xl mx-auto px-4 sm:px-6">
     <h1>Track Your Request</h1>
-    <p>Enter your tracking ID and last name, or scan the QR code on your DTS slip.</p>
+    <p>Enter your tracking ID, or scan the QR code on your DTS slip.</p>
   </div>
 </section>
 
 <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-6">
   <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
-      <input id="lastNameInput" type="text" autocomplete="family-name" placeholder="Enter your last name" aria-label="Last name" class="w-full mb-3 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm">
       <div class="flex flex-col sm:flex-row gap-3 mb-4">
-        <input id="trackingInput" type="text" placeholder="Tracking ID, e.g. SIR-2026-001" class="w-full sm:flex-1 min-w-0 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm font-mono">
+        <input id="trackingInput" type="text" placeholder="Tracking ID, e.g. BRGY-SIR-2026-7KQ4M9XP" class="w-full sm:flex-1 min-w-0 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm font-mono">
         <button id="trackBtn" onclick="trackRequest()" class="btn btn-primary-navy">Track</button>
       </div>
       <button id="scanBtn" onclick="toggleScanner()" class="w-full border-2 border-dashed border-slate-200 text-slate-500 py-3 rounded-xl text-sm hover:border-blue-600 hover:text-blue-700 transition flex items-center justify-center gap-2">
@@ -113,7 +112,7 @@
   <div id="errorState" class="hidden bg-red-50 border border-red-200 rounded-3xl p-8 text-center">
     <div class="text-5xl mb-4 text-red-400"><i class="fa-solid fa-circle-xmark"></i></div>
     <h3 class="text-xl font-bold text-red-700 mb-2">Tracking ID Not Found</h3>
-    <p class="text-red-600 text-sm mb-4" id="errorMessage">We could not find a request with that tracking ID and last name. Please check and try again.</p>
+    <p class="text-red-600 text-sm mb-4" id="errorMessage">We could not find a request with that tracking ID. Please check and try again.</p>
     <button onclick="clearResults()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition" style="background:#0f2744">Try Again</button>
   </div>
 
@@ -124,14 +123,19 @@
           <div class="text-xs font-bold text-slate-500 uppercase mb-1">Tracking ID</div>
           <div class="text-2xl font-bold text-slate-800 font-mono" id="resultTrackingId"></div>
         </div>
-        <div class="flex gap-2">
-          <button id="downloadSlipBtn" onclick="downloadSlip()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold text-white transition" style="background:#0f2744"><i class="fa-solid fa-download"></i>Download DTS Slip</button>
-        </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 p-4 bg-slate-50 rounded-2xl">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-2xl">
         <div><div class="text-xs font-bold text-slate-500 uppercase mb-1">Resident Name</div><div class="font-semibold text-slate-800 text-sm" id="resultName"></div></div>
         <div><div class="text-xs font-bold text-slate-500 uppercase mb-1">Document Type</div><div class="font-semibold text-slate-800 text-sm" id="resultDocType"></div></div>
         <div><div class="text-xs font-bold text-slate-500 uppercase mb-1">Date Submitted</div><div class="font-semibold text-slate-800 text-sm" id="resultDate"></div></div>
+      </div>
+      <!-- The slip and pickup booking carry personal details, so they need the last name -->
+      <div class="mt-5">
+        <label for="lastNameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Your last name <span class="font-normal text-slate-500">(needed to download the slip or book a pickup)</span></label>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="lastNameInput" type="text" autocomplete="family-name" class="w-full sm:flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-200 text-sm">
+          <button id="downloadSlipBtn" type="button" onclick="downloadSlip()" class="btn btn-primary-navy"><i class="fa-solid fa-download" aria-hidden="true"></i>Download DTS Slip</button>
+        </div>
       </div>
       <!-- <div class="mb-2">
         <div class="text-xs font-bold text-slate-500 uppercase mb-1">Purpose</div>
@@ -247,7 +251,6 @@
   /* ── Mobile menu ── */
 
   var currentTrackingId = null;
-  var currentLastName = null;
   var html5QrCode = null;
 
   var STATUS_STEPS = ['PENDING','FOR_SIGNATURE','READY_FOR_RELEASE', 'RELEASED'];
@@ -257,19 +260,15 @@
   document.getElementById('trackingInput').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') trackRequest();
   });
-  document.getElementById('lastNameInput').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') trackRequest();
-  });
 
   async function trackRequest() {
     var id = document.getElementById('trackingInput').value.trim();
-    var lastName = document.getElementById('lastNameInput').value.trim();
-    if (!id || !lastName) { alert('Please enter your Tracking ID and last name.'); return; }
+    if (!id) { alert('Please enter your Tracking ID.'); return; }
     showState('loading');
     try {
-      var data = await get('/tracking/' + encodeURIComponent(id) + '?lastName=' + encodeURIComponent(lastName));
+      var data = await get('/tracking/' + encodeURIComponent(id));
       currentTrackingId = data.trackingId || id;
-      currentLastName = lastName;
+      document.getElementById('lastNameInput').value = '';
       // Booking state from an earlier lookup must not carry over
       document.getElementById('apptSuccess').classList.add('hidden');
       document.getElementById('appointmentForm').classList.remove('hidden');
@@ -292,7 +291,6 @@
   function clearResults() {
     showState('none');
     document.getElementById('trackingInput').value = '';
-    document.getElementById('lastNameInput').value = '';
     document.getElementById('trackingInput').focus();
   }
 
@@ -315,7 +313,7 @@
 
   function showResult(data) {
     document.getElementById('resultTrackingId').textContent = data.trackingId || '';
-    document.getElementById('resultName').textContent = data.residentName || ((data.firstName || '') + ' ' + (data.lastName || '') + ' ' + (data.suffix || '')).trim() || 'N/A';
+    document.getElementById('resultName').textContent = data.residentName || 'N/A';
     document.getElementById('resultDocType').textContent = getDocTypeLabel(data.documentType);
     document.getElementById('resultDate').textContent = Utils.formatDate(data.createdAt || data.submittedAt);
     // document.getElementById('resultPurpose').textContent = data.purpose || 'N/A';
@@ -408,9 +406,27 @@
     }).join('');
   }
 
-  function downloadSlip() {
-    if (!currentTrackingId) return;
-    window.open('/api/pdf/dts-slip-public/' + encodeURIComponent(currentTrackingId) + '?lastName=' + encodeURIComponent(currentLastName), '_blank');
+  function askedLastName() {
+    var input = document.getElementById('lastNameInput');
+    var value = input.value.trim();
+    if (!value) { alert('Please enter your last name first.'); input.focus(); }
+    return value;
+  }
+
+  async function downloadSlip() {
+    var lastName = askedLastName();
+    if (!currentTrackingId || !lastName) return;
+    try {
+      var res = await fetch('/api/pdf/dts-slip-public/' + encodeURIComponent(currentTrackingId) + '?lastName=' + encodeURIComponent(lastName));
+      if (!res.ok) throw new Error((await res.json().catch(function() { return {}; })).error || 'Please try again.');
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(await res.blob());
+      link.download = 'DTS-' + currentTrackingId + '.pdf';
+      link.click();
+      setTimeout(function() { URL.revokeObjectURL(link.href); }, 1000);
+    } catch (e) {
+      alert('Could not download the slip: ' + e.message);
+    }
   }
 
   async function bookAppointment(e) {
@@ -419,10 +435,12 @@
     var date = document.getElementById('apptDate').value;
     var time = document.getElementById('apptTime').value;
     if (!date || !time) { alert('Please select a date and time.'); return; }
+    var lastName = askedLastName();
+    if (!lastName) return;
     btn.disabled = true;
     btn.textContent = 'Booking...';
     try {
-      await post('/appointments', { trackingId: currentTrackingId, lastName: currentLastName, appointmentDate: date, appointmentTime: time });
+      await post('/appointments', { trackingId: currentTrackingId, lastName: lastName, appointmentDate: date, appointmentTime: time });
       document.getElementById('apptSuccess').classList.remove('hidden');
       document.getElementById('appointmentForm').classList.add('hidden');
     } catch(e) {
@@ -484,7 +502,7 @@
   function fillTrackingId(id) {
     showState('none');
     document.getElementById('trackingInput').value = id;
-    document.getElementById('lastNameInput').focus();
+    trackRequest();
   }
 
   var urlId = new URLSearchParams(window.location.search).get('id');

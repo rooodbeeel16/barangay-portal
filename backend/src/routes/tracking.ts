@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../config/firebase';
 import rateLimit from 'express-rate-limit';
-import { residentNameMatches } from '../services/publicAccess.service';
+import { maskedName } from '../services/publicAccess.service';
 
 const router = Router();
 
@@ -21,18 +21,16 @@ router.get('/:trackingId', trackingLimiter, async (req: Request, res: Response):
       .get();
 
     const data = snapshot.docs[0]?.data();
-    // Same answer for an unknown ID and a wrong last name, so IDs cannot be probed
-    if (!data || !residentNameMatches(data, req.query.lastName)) {
-      res.status(404).json({ error: 'No request matches that Tracking ID and last name' });
+    if (!data) {
+      res.status(404).json({ error: 'No request matches that Tracking ID' });
       return;
     }
 
+    // IDs run in sequence and anyone can try them, so the name is sent partly hidden
     res.json({
       trackingId: data.trackingId,
       documentType: data.documentType,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      suffix: data.suffix,
+      residentName: maskedName(data),
       status: data.status,
       qrCodeDataUrl: data.qrCodeDataUrl,
       statusHistory: (data.statusHistory || []).map((h: any) => ({

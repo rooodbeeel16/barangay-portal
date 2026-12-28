@@ -57,6 +57,14 @@ export const ID_RETENTION_DAYS: Record<string, number> = {
   REJECTED: 30,
 };
 
+// Days before old records are archived or permanently deleted
+export const RETENTION_DAYS = {
+  closedRequest: 30,       // Released or Rejected, then archived
+  archivedRequest: 365,    // archived, then deleted
+  pickupAppointment: 365,  // after the appointment date, then deleted
+  auditLog: 730,
+};
+
 export const PICKUP_NOTE =
   'Bring the same valid ID you uploaded and your Tracking ID. If someone else will pick up, they need your authorization letter, their own ID and a copy of yours.';
 

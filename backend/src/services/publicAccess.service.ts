@@ -1,3 +1,14 @@
+/** "Juan Dela Cruz" becomes "J••• D••• C•••": the owner recognises it, a stranger learns little. */
+export function maskedName(resident: ResidentName): string {
+  return [resident.firstName, resident.lastName, resident.suffix]
+    .filter((part): part is string => typeof part === 'string')
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(word => word[0] + '•'.repeat(Math.max(word.length - 1, 0)))
+    .join(' ');
+}
+
 interface ResidentName {
   firstName?: unknown;
   middleName?: unknown;

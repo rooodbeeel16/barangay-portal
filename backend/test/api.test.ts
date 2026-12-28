@@ -108,18 +108,22 @@ test('a deactivated account loses access at once', async () => {
   assert.equal((await call('GET', '/admin/requests', { token: leaver.token })).status, 401);
 });
 
-test('tracking and slips need the matching last name', async () => {
+test('tracking needs only the ID and hides names; slips need the last name', async () => {
   const { data } = await call('POST', '/requests', { body: person('Tracy') });
+  // Random, not counted up
+  assert.match(data.trackingId, /^BRGY-SIR-\d{4}-[2-9A-HJKMNP-Z]{8}$/);
   const url = `/tracking/${data.trackingId}`;
-  assert.equal((await call('GET', url)).status, 404);
-  assert.equal((await call('GET', `${url}?lastName=Santos`)).status, 404);
-  const ok = await call('GET', `${url}?lastName=%20dela%20cruz`);
+  const ok = await call('GET', url);
   assert.equal(ok.status, 200);
   assert.equal(ok.data.id, undefined);
+  assert.equal(ok.data.firstName, undefined);
+  assert.equal(ok.data.lastName, undefined);
+  assert.equal(ok.data.residentName, 'T•••• D••• C•••');
   assert.equal(ok.data.statusHistory[0].staffId, undefined);
 
   const slip = `/pdf/dts-slip-public/${data.trackingId}`;
   assert.equal((await call('GET', slip)).status, 404);
+  assert.equal((await call('GET', `${slip}?lastName=Santos`)).status, 404);
   assert.match((await call('GET', `${slip}?lastName=Dela%20Cruz`)).type, /pdf/);
 });
 
@@ -230,4 +234,31 @@ test('the suffix is saved, and Sr. and Jr. are not duplicates', async () => {
   assert.equal((await db().collection('requests').doc(jr.data.requestId).get()).data().suffix, 'Jr.');
   assert.equal((await call('POST', '/requests', { body: person('Sonny', { suffix: 'Sr.' }) })).status, 201);
   assert.equal((await call('POST', '/requests', { body: person('Sonny', { suffix: 'jr' }) })).status, 409);
+});
+
+test('closed requests are archived, can be restored, and expire', async () => {
+  const { runRetention } = require('../src/services/retention.service');
+  const { data } = await call('POST', '/requests', { body: person('Archie') });
+  const ref = db().collection('requests').doc(data.requestId);
+  const url = `/admin/requests/${data.requestId}/archive`;
+  const listed = async (query: string) =>
+    (await call('GET', `/admin/requests${query}`, { token: staff })).data.requests.some((r: any) => r.id === data.requestId);
+  const longAgo = new Date(Date.now() - 40 * 86400000);
+
+  assert.equal((await call('PATCH', url, { body: { archived: true }, token: staff })).status, 400);
+  await ref.update({ status: 'RELEASED', updatedAt: longAgo });
+  await runRetention();
+  assert.equal(await listed(''), false);
+  assert.equal(await listed('?archived=true'), true);
+
+  assert.equal((await call('PATCH', url, { body: { archived: false }, token: staff })).status, 200);
+  await runRetention(); // restoring restarts the countdown
+  assert.equal(await listed(''), true);
+
+  assert.equal((await call('PATCH', url, { body: { archived: true }, token: staff })).status, 200);
+  const { publicId } = (await ref.get()).data().idImages.front;
+  await ref.update({ deleteAfter: new Date(Date.now() - 1000) });
+  await runRetention();
+  assert.equal((await ref.get()).exists, false);
+  assert.equal(stored.has(publicId), false);
 });

@@ -121,7 +121,7 @@
             </div>
             <div class="flex-1">
               <p class="text-sm font-bold text-gray-700 mb-1">Profile Photo</p>
-              <p class="text-xs text-gray-500 leading-relaxed">Click the camera icon or the button below to upload. JPG or PNG, max 5MB.</p>
+              <p class="text-xs text-gray-500 leading-relaxed">Click the camera icon or the button below to upload. JPG or PNG. Large photos are resized automatically.</p>
               <button id="profileImageUploadBtn" onclick="document.getElementById('profileImageInput').click()" class="mt-2.5 text-xs bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5">
                 <i class="fa-solid fa-upload text-[11px] text-gray-500"></i> Upload Photo
               </button>
@@ -224,10 +224,10 @@
   async function handleProfileImageUpload(input) {
     if (!input.files || !input.files[0]) return;
     var formData = new FormData();
-    formData.append('file', input.files[0]);
     var btn = document.getElementById('profileImageUploadBtn');
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[11px] text-gray-500"></i> Uploading...'; }
     try {
+      formData.append('file', await Utils.shrinkPhoto(input.files[0]), 'photo.jpg');
       var result = await uploadFile('/uploads/profile-image', formData);
       currentUser.photoUrl = result.url;
       localStorage.setItem('user', JSON.stringify(currentUser));

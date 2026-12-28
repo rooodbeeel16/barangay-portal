@@ -3,21 +3,22 @@
 function confirmDialog(options) {
   return new Promise(function (resolve) {
     var dialog = document.createElement('dialog');
-    dialog.className = 'confirm-dialog' + (options.danger ? ' is-danger' : '');
+    dialog.className = 'dlg confirm-dialog' + (options.danger ? ' is-danger' : '');
     dialog.setAttribute('aria-labelledby', 'confirmDialogTitle');
     dialog.setAttribute('aria-describedby', 'confirmDialogMessage');
     dialog.innerHTML =
-      '<div class="confirm-body">' +
-        '<div class="confirm-icon"><i class="fa-solid ' + (options.danger ? 'fa-triangle-exclamation' : 'fa-circle-question') + '" aria-hidden="true"></i></div>' +
-        '<h3 id="confirmDialogTitle"></h3>' +
-        '<p id="confirmDialogMessage"></p>' +
-        '<div class="confirm-actions">' +
-          '<button type="button" class="confirm-cancel" autofocus>Cancel</button>' +
-          '<button type="button" class="confirm-ok"></button>' +
-        '</div>' +
+      '<div class="dlg-head">' +
+        '<h3 class="dlg-title"><i class="fa-solid ' + (options.danger ? 'fa-triangle-exclamation' : 'fa-circle-question') + '" aria-hidden="true"></i><span id="confirmDialogTitle"></span></h3>' +
+        '<button type="button" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
+      '</div>' +
+      '<div class="dlg-body"><p id="confirmDialogMessage"></p></div>' +
+      '<div class="dlg-foot">' +
+        '<button type="button" class="dlg-btn dlg-cancel confirm-cancel" autofocus>Cancel</button>' +
+        '<button type="button" class="dlg-btn confirm-ok ' + (options.danger ? 'dlg-danger' : 'dlg-primary') + '"></button>' +
       '</div>';
+    dialog.querySelector('.dlg-close').addEventListener('click', function () { dialog.close(); });
     // textContent, so names typed by users are never read as HTML
-    dialog.querySelector('h3').textContent = options.title;
+    dialog.querySelector('#confirmDialogTitle').textContent = options.title;
     dialog.querySelector('p').textContent = options.message;
     dialog.querySelector('.confirm-ok').textContent = options.confirmText || 'Confirm';
 

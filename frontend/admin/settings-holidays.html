@@ -130,11 +130,12 @@
 
 <!-- Add Holiday Modal -->
 <div id="addModal">
-  <div class="modal-panel p-7">
-    <div class="flex items-center justify-between mb-5">
-      <h3 class="text-sm font-bold text-gray-800">Add Closure / Holiday Date</h3>
-      <button onclick="closeAddModal()" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition"><i class="fa-solid fa-xmark text-xs"></i></button>
+  <div class="modal-panel dlg">
+    <div class="dlg-head">
+      <h3 class="dlg-title"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>Add Closure / Holiday Date</h3>
+      <button type="button" onclick="closeAddModal()" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
+    <div class="dlg-body">
     <div class="space-y-4">
       <div>
         <label class="block text-xs font-bold text-gray-500 mb-2">Date <span class="text-red-500">*</span></label>
@@ -146,9 +147,10 @@
       </div>
     </div>
     <div id="modalError" class="hidden mt-3 px-3 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-medium"></div>
-    <div class="mt-5 flex justify-end gap-3">
-      <button onclick="closeAddModal()" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-xl font-semibold transition">Cancel</button>
-      <button onclick="confirmAddHoliday()" id="modalSaveBtn" class="btn-primary text-xs" style="padding:9px 18px;border-radius:10px"><i class="fa-solid fa-plus text-[11px]"></i> Add Date</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeAddModal()" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmAddHoliday()" id="modalSaveBtn" class="dlg-btn dlg-primary"><i class="fa-solid fa-plus text-[11px]"></i> Add Date</button>
     </div>
   </div>
 </div>

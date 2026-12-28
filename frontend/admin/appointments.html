@@ -44,35 +44,34 @@
 
 <!-- ── Decline Modal ── -->
 <div id="declineModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="declineModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-times-circle text-red-500 text-lg"></i>
-      </div>
-      <h3 id="declineModalTitle" class="text-base font-bold text-gray-800">Decline Appointment</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="declineModalTitle" class="dlg-title"><i class="fa-solid fa-times-circle" aria-hidden="true"></i>Decline Appointment</h3>
+      <button type="button" onclick="closeModal('decline')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-4">Please provide a reason. The resident will be notified.</p>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-4">Please provide a reason. The resident will be notified.</p>
     <label class="block text-xs font-bold text-gray-600 mb-1.5">Reason <span class="text-red-500">*</span></label>
     <textarea id="declineReason" rows="3" maxlength="500" placeholder="e.g. Schedule fully booked on that date. Please rebook for another day."
       class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-400 resize-none mb-1"></textarea>
     <p class="text-xs text-red-500 mb-4 hidden" id="declineReasonErr">Please enter a reason before declining.</p>
-    <div class="flex gap-3">
-      <button onclick="closeModal('decline')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmDecline()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-semibold transition">Decline Request</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeModal('decline')" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmDecline()" class="dlg-btn dlg-danger">Decline Request</button>
     </div>
   </div>
 </div>
 
 <!-- ── Reschedule Modal ── -->
 <div id="rescheduleModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rescheduleModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-calendar-xmark text-blue-500 text-lg"></i>
-      </div>
-      <h3 id="rescheduleModalTitle" class="text-base font-bold text-gray-800">Reschedule Appointment</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="rescheduleModalTitle" class="dlg-title"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i>Reschedule Appointment</h3>
+      <button type="button" onclick="closeModal('reschedule')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-5">Select a new date and time for this appointment request.</p>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-5">Select a new date and time for this appointment request.</p>
     <div class="space-y-4 mb-5">
       <div>
         <label class="block text-xs font-bold text-gray-600 mb-1.5">New Date <span class="text-red-500">*</span></label>
@@ -80,7 +79,7 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-gray-600 mb-1.5">New Time <span class="text-red-500">*</span></label>
-        <select id="reschedTime" class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white" style="-webkit-appearance:none;appearance:none;background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2394a3b8%27 stroke-width=%272%27%3E%3Cpolyline points=%276 9 12 15 18 9%27/%3E%3C/svg%3E');background-repeat:no-repeat;background-position:right 12px center;">
+        <select id="reschedTime" class="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
           <option value="">Select time…</option>
           <option>8:00 AM</option>
           <option>9:00 AM</option>
@@ -99,103 +98,97 @@
       </div>
     </div>
     <p class="text-xs text-red-500 mb-4 hidden" id="reschedErr">Please select both a new date and time.</p>
-    <div class="flex gap-3">
-      <button onclick="closeModal('reschedule')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmReschedule()" class="flex-1 bg-navy hover:bg-navy-dark text-white py-2.5 rounded-xl text-sm font-semibold transition">Confirm Reschedule</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeModal('reschedule')" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmReschedule()" class="dlg-btn dlg-primary">Confirm Reschedule</button>
     </div>
   </div>
 </div>
 
 <!-- ── Approve Modal ── -->
 <div id="approveModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-circle-check text-green-500 text-lg"></i>
-      </div>
-      <h3 id="approveModalTitle" class="text-base font-bold text-gray-800">Approve Appointment</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="approveModalTitle" class="dlg-title"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Approve Appointment</h3>
+      <button type="button" onclick="closeModal('approve')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-6">Are you sure you want to approve this appointment request? The resident will be notified.</p>
-    <div class="flex gap-3">
-      <button onclick="closeModal('approve')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmApprove()" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl text-sm font-semibold transition">Approve</button>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-6">Are you sure you want to approve this appointment request? The resident will be notified.</p>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeModal('approve')" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmApprove()" class="dlg-btn dlg-primary">Approve</button>
     </div>
   </div>
 </div>
 
 <!-- ── Delete Modal ── -->
 <div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-trash text-red-500 text-lg"></i>
-      </div>
-      <h3 id="deleteModalTitle" class="text-base font-bold text-gray-800">Delete Appointment</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="deleteModalTitle" class="dlg-title"><i class="fa-solid fa-trash" aria-hidden="true"></i>Delete Appointment</h3>
+      <button type="button" onclick="closeModal('delete')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-2">This will <strong>permanently delete</strong> the appointment request. This action cannot be undone.</p>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-2">This will <strong>permanently delete</strong> the appointment request. This action cannot be undone.</p>
     <p class="text-xs text-gray-500 mb-6">If you want to keep a record, use Archive instead.</p>
-    <div class="flex gap-3">
-      <button onclick="closeModal('delete')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmDelete()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeModal('delete')" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmDelete()" class="dlg-btn dlg-danger"><i class="fa-solid fa-trash mr-1"></i>Delete</button>
     </div>
   </div>
 </div>
 
 <!-- ── Archive Modal ── -->
 <div id="archiveModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
-        <i class="fa-solid fa-box-archive text-amber-500 text-lg"></i>
-      </div>
-      <h3 id="archiveModalTitle" class="text-base font-bold text-gray-800">Archive Appointment</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-md w-full">
+    <div class="dlg-head">
+      <h3 id="archiveModalTitle" class="dlg-title"><i class="fa-solid fa-box-archive" aria-hidden="true"></i>Archive Appointment</h3>
+      <button type="button" onclick="closeModal('archive')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p class="text-gray-500 text-sm mb-2">This appointment request will be moved to the archive.</p>
+    <div class="dlg-body">
+      <p class="text-gray-500 text-sm mb-2">This appointment request will be moved to the archive.</p>
     <p class="text-xs text-gray-500 mb-6">Archived records are automatically and permanently deleted after <strong>3 months</strong>.</p>
-    <div class="flex gap-3">
-      <button onclick="closeModal('archive')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button onclick="confirmArchive()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-box-archive mr-1"></i>Archive</button>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeModal('archive')" class="dlg-btn dlg-cancel">Cancel</button>
+      <button onclick="confirmArchive()" class="dlg-btn dlg-primary"><i class="fa-solid fa-box-archive mr-1"></i>Archive</button>
     </div>
   </div>
 </div>
 
 <!-- ── Pickup Confirm Modal ── -->
 <div id="pickupConfirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pickupConfirmTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
-    <div class="flex items-center gap-3 mb-4">
-      <div id="pickupConfirmIcon" class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-green-100">
-        <i id="pickupConfirmIconEl" class="fa-solid fa-circle-check text-green-500 text-lg"></i>
-      </div>
-      <h3 id="pickupConfirmTitle" class="text-base font-bold text-gray-800">Confirm Action</h3>
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-sm w-full">
+    <div class="dlg-head">
+      <h3 id="pickupConfirmTitle" class="dlg-title"><i id="pickupConfirmIconEl" class="fa-solid fa-circle-check" aria-hidden="true"></i>Confirm Action</h3>
+      <button type="button" onclick="closeModal('pickupConfirm')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
-    <p id="pickupConfirmMsg" class="text-gray-500 text-sm mb-6"></p>
-    <div class="flex gap-3">
-      <button onclick="closeModal('pickupConfirm')" class="flex-1 border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-semibold hover:bg-gray-50 transition">Cancel</button>
-      <button id="pickupConfirmBtn" onclick="confirmPickupAction()" class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-xl text-sm font-semibold transition">Confirm</button>
+    <div class="dlg-body">
+      <p id="pickupConfirmMsg" class="text-gray-500 text-sm mb-6"></p>
+    </div>
+    <div class="dlg-foot">
+      <button onclick="closeModal('pickupConfirm')" class="dlg-btn dlg-cancel">Cancel</button>
+      <button id="pickupConfirmBtn" onclick="confirmPickupAction()" class="dlg-btn dlg-primary">Confirm</button>
     </div>
   </div>
 </div>
 
 <!-- ── Details Modal ── -->
 <div id="detailsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
-  <div class="modal-box bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+  <div class="modal-box dlg bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
     <!-- Header -->
-    <div class="bg-navy p-5 flex items-start justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
-          <i class="fa-solid fa-calendar-check text-white text-lg"></i>
-        </div>
-        <div>
-          <h3 id="detailsModalTitle" class="text-base font-bold text-white">Appointment Details</h3>
-          <div id="detailsStatusBadge" class="mt-1.5"></div>
-        </div>
+    <div class="dlg-head">
+      <div>
+        <h3 id="detailsModalTitle" class="dlg-title"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Appointment Details</h3>
+        <div id="detailsStatusBadge" class="mt-1.5"></div>
       </div>
-      <button onclick="closeModal('details')" class="text-white/60 hover:text-white transition ml-4 mt-0.5 p-1 rounded-lg hover:bg-white/10">
-        <i class="fa-solid fa-xmark text-lg"></i>
-      </button>
+      <button type="button" onclick="closeModal('details')" class="dlg-close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <!-- Body -->
-    <div class="p-5 space-y-4 max-h-[55vh] overflow-y-auto">
+    <div class="dlg-body space-y-4">
       <div class="grid grid-cols-2 gap-x-6 gap-y-4">
         <div>
           <div class="text-xs font-bold text-gray-500 mb-1">Full Name</div>
@@ -228,8 +221,8 @@
       </div>
     </div>
     <!-- Footer actions -->
-    <div class="border-t border-gray-100 px-5 py-4">
-      <div id="detailsActions" class="flex gap-2 flex-wrap justify-end"></div>
+    <div class="dlg-foot">
+      <div id="detailsActions" class="dlg-actions"></div>
     </div>
   </div>
 </div>
@@ -747,11 +740,11 @@
     } else { dReschedBlock.classList.add('hidden'); }
     document.getElementById('detailsStatusBadge').innerHTML = statusBadge(status);
     var DB = {
-      approve:    'inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition shadow-sm',
-      reschedule: 'inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-600 transition',
-      decline:    'inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl border border-orange-300 bg-white hover:bg-orange-50 text-orange-600 transition',
-      archive:    'inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-amber-600 transition',
-      del:        'inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition shadow-sm',
+      approve:    'dlg-btn dlg-primary',
+      reschedule: 'dlg-btn dlg-cancel',
+      decline:    'dlg-btn dlg-cancel',
+      archive:    'dlg-btn dlg-cancel',
+      del:        'dlg-btn dlg-danger',
     };
     var btns = '';
     if (status === 'PENDING' || status === 'RESCHEDULED') {
@@ -978,16 +971,14 @@
     pendingPickupId = id;
     pendingPickupStatus = status;
     var isComplete = status === 'COMPLETED';
-    var iconDiv = document.getElementById('pickupConfirmIcon');
     var iconEl  = document.getElementById('pickupConfirmIconEl');
-    iconDiv.className = 'w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ' + (isComplete ? 'bg-green-100' : 'bg-red-100');
-    iconEl.className  = 'fa-solid ' + (isComplete ? 'fa-circle-check text-green-500' : 'fa-ban text-red-500') + ' text-lg';
+    iconEl.className  = 'fa-solid ' + (isComplete ? 'fa-circle-check' : 'fa-ban');
     document.getElementById('pickupConfirmTitle').textContent = isComplete ? 'Complete Pickup' : 'Cancel Pickup';
     document.getElementById('pickupConfirmMsg').textContent   = isComplete
       ? 'Mark this appointment as completed? This confirms the resident has picked up their document.'
       : 'Cancel this pickup appointment? This action cannot be undone.';
     var btn = document.getElementById('pickupConfirmBtn');
-    btn.className = 'flex-1 ' + (isComplete ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700') + ' text-white py-2.5 rounded-xl text-sm font-semibold transition';
+    btn.className = 'dlg-btn ' + (isComplete ? 'dlg-primary' : 'dlg-danger');
     document.getElementById('pickupConfirmModal').classList.add('open');
   }
 
