@@ -11,7 +11,7 @@ import * as admin from 'firebase-admin';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
 import { DOCUMENT_TYPES, displayName } from '../config/constants';
-import { lastNameMatches } from '../services/publicAccess.service';
+import { residentNameMatches } from '../services/publicAccess.service';
 
 const router = Router();
 
@@ -237,7 +237,7 @@ router.post('/', bookingLimiter, async (req, res: Response): Promise<void> => {
       .get();
     const doc = snapshot.docs[0];
     const request = doc?.data();
-    if (!request || !lastNameMatches(request.lastName, lastName)) {
+    if (!request || !residentNameMatches(request, lastName)) {
       res.status(404).json({ error: 'No request matches that Tracking ID and last name' });
       return;
     }

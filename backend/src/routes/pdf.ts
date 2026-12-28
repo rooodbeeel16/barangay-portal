@@ -3,7 +3,7 @@ import { requireAuth, AuthRequest } from '../middleware/auth.middleware';
 import { generateDocumentPDF, generateDTSSlip, generateBlotterCertification, generateBlotterSummary, generateBlotterSummons } from '../services/pdf.service';
 import { db } from '../config/firebase';
 import { logAudit } from '../services/audit.service';
-import { lastNameMatches } from '../services/publicAccess.service';
+import { residentNameMatches } from '../services/publicAccess.service';
 import rateLimit from 'express-rate-limit';
 
 const router = Router();
@@ -93,7 +93,7 @@ router.get('/dts-slip-public/:trackingId', slipLimiter, async (req, res: Respons
     const snapshot = await db().collection('requests').where('trackingId', '==', trackingId).limit(1).get();
 
     const data = snapshot.docs[0]?.data() as any;
-    if (!data || !lastNameMatches(data.lastName, req.query.lastName)) {
+    if (!data || !residentNameMatches(data, req.query.lastName)) {
       res.status(404).json({ error: 'No request matches that Tracking ID and last name' });
       return;
     }
