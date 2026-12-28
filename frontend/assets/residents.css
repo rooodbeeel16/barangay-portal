@@ -1,0 +1,104 @@
+/* =====================================================
+   residents.css — the resident directory (admin).
+   Dark mode surfaces come from .bg-white in admin-ui.css.
+   ===================================================== */
+.res-label { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 8px; }
+
+/* ── Purok strip ──────────────────────────────────── */
+.purok-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+.purok { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; text-align: left; cursor: pointer; scroll-snap-align: start; transition: border-color .15s ease; }
+.purok:hover { border-color: var(--navy); }
+.purok-name { font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.purok-n { font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.purok-bar { grid-column: 1 / -1; height: 4px; border-radius: 999px; background: var(--navy-soft); overflow: hidden; }
+.purok-bar i { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.purok[aria-pressed="true"] { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+.purok[aria-pressed="true"] .purok-bar i { background: var(--amber); }
+
+/* ── Toolbar ──────────────────────────────────────── */
+.res-toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.seg { display: flex; padding: 4px; gap: 4px; background: var(--navy-soft); border-radius: 12px; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.seg button span { font-size: 12px; font-variant-numeric: tabular-nums; opacity: .8; }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.res-search { position: relative; flex: 1 1 240px; min-width: 0; }
+.res-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); font-size: 13px; pointer-events: none; }
+body .res-search input[type="search"] { width: 100%; padding-left: 38px; padding-right: 12px; }
+
+/* ── Directory ────────────────────────────────────── */
+.res-directory { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; container-type: inline-size; }
+.res-list { list-style: none; margin: 0; padding: 0; }
+.res-cols, .res-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr) 88px 40px; gap: 12px; align-items: center; padding: 10px 16px; }
+.res-cols { font-size: 12px; font-weight: 700; color: var(--ink-3); border-bottom: 1px solid var(--line); }
+.res-row { position: relative; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); cursor: pointer; transition: background-color .12s ease; }
+.res-row:first-child { border-top: 0; }
+.res-row:hover { background: rgba(23, 54, 92, .05); }
+.res-row > div { min-width: 0; overflow-wrap: anywhere; }
+.res-who { display: flex; align-items: center; gap: 12px; }
+.res-avatar { width: 40px; height: 40px; flex-shrink: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; background: var(--navy-soft); color: var(--navy); }
+.is-black .res-avatar { background: #fdecee; color: #b3202f; box-shadow: 0 0 0 2px #e4717d; }
+.res-open { font-size: 14px; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer; }
+.res-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.res-flag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.res-email { font-size: 12px; color: var(--ink-3); }
+.res-purok i, .res-phone i { margin-right: 6px; color: var(--ink-3); font-size: 11px; }
+.res-phone a { display: inline-flex; align-items: center; min-height: 32px; color: inherit; }
+.res-phone a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.res-count strong { color: var(--ink); font-size: 14px; }
+.res-count span { font-size: 12px; color: var(--ink-3); }
+.res-ban { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink-3); cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease; }
+.res-ban:hover { color: #b3202f; border-color: #b3202f; background: rgba(179, 32, 47, .08); }
+.res-ban.is-on { color: var(--navy); }
+.res-ban.is-on:hover { color: var(--navy); border-color: var(--navy); background: var(--navy-soft); }
+.res-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 16px; text-align: center; font-size: 14px; color: var(--ink-3); }
+.res-state > i { font-size: 24px; }
+.res-pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.res-pager button { width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: 10px; cursor: pointer; }
+.res-pager button:disabled { opacity: .4; }
+
+.res-contact { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.res-contact:empty { display: none; }
+.res-contact .btn { flex: 1 1 100px; }
+
+/* Narrow directory (phones, or a tablet beside the sidebar): one card per person */
+@container (max-width: 760px) {
+  .res-cols { display: none; }
+  .res-row {
+    grid-template-columns: minmax(0, 1fr) 40px; gap: 4px 12px; padding: 14px;
+    grid-template-areas: "who act" "purok purok" "age age" "phone count";
+  }
+  .res-who { grid-area: who; margin-bottom: 4px; }
+  .res-act { grid-area: act; align-self: start; }
+  .res-purok { grid-area: purok; }
+  .res-age { grid-area: age; }
+  .res-phone { grid-area: phone; }
+  .res-count { grid-area: count; justify-self: end; white-space: nowrap; }
+  .res-purok, .res-age, .res-phone { padding-left: 52px; }
+  .res-phone a { min-height: 40px; font-weight: 600; color: var(--navy); }
+}
+@container (max-width: 760px) and (min-width: 480px) {
+  .res-row { grid-template-areas: "who who act" "purok age age" "phone count count"; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .res-age { padding-left: 0; }
+}
+
+@media (max-width: 639px) {
+  .seg { width: 100%; }
+  .seg button { flex: 1; min-height: 40px; padding: 0 6px; }
+  #sortSelect { width: 100%; }
+  .purok-strip { grid-auto-columns: 140px; }
+}
+
+html.dark .seg button[aria-pressed="true"] { background: #2d5f9f; }
+html.dark .purok-bar i { background: #6c9fe0; }
+html.dark .purok[aria-pressed="true"] .purok-bar i { background: var(--amber); }
+html.dark .purok:hover { border-color: #6c9fe0; }
+html.dark .res-row:hover { background: var(--raised); }
+html.dark :is(.res-avatar, .res-ban.is-on) { color: #a5c8f7; }
+html.dark .is-black .res-avatar { background: rgba(240, 90, 110, .15); color: #ff9ba8; }
+html.dark .res-ban:hover { color: #ff9ba8; border-color: #ff9ba8; }
+html.dark .res-ban.is-on:hover { color: #a5c8f7; border-color: #6c9fe0; }
+html.dark .res-phone a { color: #a5c8f7; }
+
+@media (max-width: 767px) {
+  body.has-admin-shell #residentCount { display: none; }
+}

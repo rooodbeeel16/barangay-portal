@@ -13,12 +13,10 @@
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-  <style>
-    /* Page-specific overrides — shared styles in admin.css */
-  </style>
   <link rel="stylesheet" href="/assets/ui.css">
   <link rel="stylesheet" href="/assets/motion.css">
   <link rel="stylesheet" href="/assets/admin-ui.css">
+  <link rel="stylesheet" href="/assets/residents.css">
 </head>
 <body>
 <div class="flex h-screen overflow-hidden">
@@ -87,48 +85,43 @@
         </div>
       </div>
     </header>
-    <div class="p-6 space-y-5 flex-1">
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-5 flex flex-col sm:flex-row gap-3">
-        <input type="text" id="searchInput" placeholder="Search by name, email, or contact..." aria-label="Search residents" class="flex-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-        <select id="filterBlacklist" aria-label="Filter by status" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-          <option value="">All Residents</option>
-          <option value="active">Active Only</option>
-          <option value="blacklisted">Blacklisted Only</option>
-        </select>
-        <button onclick="applySearch()" class="bg-navy text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-navy-dark transition">Search</button>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
-              <tr>
-                <th class="px-4 py-3 text-left">Name</th>
-                <th class="px-4 py-3 text-left">Age / Gender</th>
-                <th class="px-4 py-3 text-left">Purok</th>
-                <th class="px-4 py-3 text-left">Contact</th>
-                <th class="px-4 py-3 text-left">Requests</th>
-                <th class="px-4 py-3 text-left">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="residentsTableBody">
-              <tr><td colspan="6" class="px-5 py-4">
-                <div class="space-y-2.5">
-                  <div class="skeleton h-4 rounded"></div>
-                  <div class="skeleton h-4 rounded w-11/12"></div>
-                  <div class="skeleton h-4 rounded"></div>
-                  <div class="skeleton h-4 rounded w-10/12"></div>
-                  <div class="skeleton h-4 rounded w-11/12"></div>
-                </div>
-              </td></tr>
-            </tbody>
-          </table>
+    <div class="p-6 space-y-4 flex-1">
+      <!-- Purok strip: where residents live, and a one-tap filter -->
+      <section id="purokSection" class="hidden" aria-labelledby="purokHeading">
+        <h2 id="purokHeading" class="res-label">Residents by purok / sitio</h2>
+        <div id="purokStrip" class="purok-strip"></div>
+      </section>
+
+      <div class="res-toolbar">
+        <div class="seg" id="statusTabs" role="group" aria-label="Filter by status">
+          <button type="button" data-status="" aria-pressed="true">All <span data-count="all"></span></button>
+          <button type="button" data-status="active" aria-pressed="false">Active <span data-count="active"></span></button>
+          <button type="button" data-status="blacklisted" aria-pressed="false">Blacklisted <span data-count="blacklisted"></span></button>
         </div>
-        <div class="p-4 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
+        <div class="res-search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" id="searchInput" placeholder="Search name, email or number" aria-label="Search residents">
+        </div>
+        <select id="sortSelect" aria-label="Sort residents" class="text-sm">
+          <option value="recent">Latest request first</option>
+          <option value="name">Last name A–Z</option>
+          <option value="requests">Most requests</option>
+        </select>
+      </div>
+
+      <div class="res-directory bg-white">
+        <div class="res-cols" aria-hidden="true"><span>Name</span><span>Age / Gender</span><span>Purok / Sitio</span><span>Contact</span><span>Requests</span><span></span></div>
+        <ul id="residentsList" class="res-list" aria-live="polite">
+          <li class="res-state"><div class="w-full space-y-2.5">
+            <div class="skeleton h-10 rounded"></div><div class="skeleton h-10 rounded"></div><div class="skeleton h-10 rounded"></div><div class="skeleton h-10 rounded"></div>
+          </div></li>
+        </ul>
+        <div class="res-pager">
           <span id="resultInfo">—</span>
-          <div class="flex gap-2">
-            <button id="prevBtn" onclick="changePage(-1)" disabled class="px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-50">← Prev</button>
-            <span id="pageInfo" class="px-3 py-1.5">Page 1</span>
-            <button id="nextBtn" onclick="changePage(1)" class="px-3 py-1.5 border border-gray-200 rounded-lg hover:bg-gray-50">Next →</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="prevBtn" onclick="changePage(-1)" disabled aria-label="Previous page"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <span id="pageInfo">Page 1</span>
+            <button type="button" id="nextBtn" onclick="changePage(1)" disabled aria-label="Next page"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           </div>
         </div>
       </div>
@@ -137,7 +130,7 @@
 </div>
 <!-- Resident Detail Modal -->
 <div id="residentModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4" onclick="closeResidentModal()">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+  <div role="dialog" aria-modal="true" aria-labelledby="residentModalName" class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
     <!-- Modal Header -->
     <div class="flex items-center gap-4 px-6 py-4 border-b border-gray-100 flex-shrink-0">
       <div class="w-11 h-11 rounded-xl bg-navy flex items-center justify-center text-white text-sm font-bold flex-shrink-0" id="residentModalAvatar">??</div>
@@ -148,7 +141,7 @@
         </div>
         <div class="text-xs text-gray-500 mt-0.5">Resident Profile</div>
       </div>
-      <button onclick="closeResidentModal()" aria-label="Close" class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition text-xl leading-none flex-shrink-0">&times;</button>
+      <button id="residentModalClose" onclick="closeResidentModal()" aria-label="Close" class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition text-xl leading-none flex-shrink-0">&times;</button>
     </div>
     <!-- Modal Body -->
     <div class="flex-1 overflow-y-auto">
@@ -156,6 +149,7 @@
       <div class="px-6 py-5 border-b border-gray-100">
         <div class="text-[11px] font-bold text-gray-500 mb-3"><i class="fa-solid fa-user mr-1"></i>Personal Information</div>
         <div id="residentModalProfile"></div>
+        <div id="residentModalContact" class="res-contact"></div>
       </div>
       <!-- Requests -->
       <div>
@@ -219,97 +213,165 @@
   function cap(str) { return str ? str.charAt(0).toUpperCase()+str.slice(1) : ''; }
 
   var allResidents = [], allResidentsMap = {}, filtered = [], currentPage = 1, pageSize = 25;
+  var statusFilter = '', purokFilter = null, lastTrigger = null;
 
-  function esc(s) { return !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function esc(s) { return s === 0 ? '0' : !s ? '' : String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+  function idOf(r) { return r.id || r._id || r.residentId || ''; }
+  function nameOf(r) { return r.residentName || [r.firstName, r.lastName, r.suffix].filter(Boolean).join(' '); }
+  function purokOf(r) { return String(r.purok || r.purokSitio || r.streetAddress || '').trim(); }
 
   async function loadResidents() {
     try {
       var data = await get('/admin/residents');
       allResidents = Array.isArray(data) ? data : (data.residents || data.data || []);
       allResidentsMap = {};
-      allResidents.forEach(function(r) { var id = r.id||r._id||r.residentId||''; if(id) allResidentsMap[id]=r; });
-      document.getElementById('residentCount').textContent = allResidents.length + ' residents';
-      applySearch();
+      allResidents.forEach(function(r) { var id = idOf(r); if(id) allResidentsMap[id]=r; });
+      document.getElementById('residentCount').textContent = allResidents.length + (allResidents.length === 1 ? ' resident' : ' residents');
+      var black = allResidents.filter(function(r) { return r.isBlacklisted; }).length;
+      var counts = { all: allResidents.length, active: allResidents.length - black, blacklisted: black };
+      document.querySelectorAll('[data-count]').forEach(function(el) { el.textContent = counts[el.dataset.count]; });
+      renderPuroks();
+      applySearch(true);
     } catch(e) {
-      document.getElementById('residentsTableBody').innerHTML = '<tr><td colspan="6" class="text-center py-8 text-red-400">Failed to load residents.</td></tr>';
+      document.getElementById('residentsList').innerHTML =
+        '<li class="res-state"><i class="fa-solid fa-plug-circle-xmark" aria-hidden="true"></i><p>Could not load residents.</p><button type="button" class="admin-btn" data-retry>Try again</button></li>';
+      document.getElementById('resultInfo').textContent = '—';
     }
   }
 
-  function applySearch() {
-    var q = document.getElementById('searchInput').value.trim().toLowerCase();
-    var bl = document.getElementById('filterBlacklist').value;
-    filtered = allResidents.filter(function(r) {
-      var name = ((r.firstName || '') + ' ' + (r.lastName || '') + ' ' + (r.residentName || '')).toLowerCase();
-      var match = !q || name.includes(q) || (r.email || '').toLowerCase().includes(q) || (r.contactNumber || '').includes(q);
-      if (bl === 'active') match = match && !r.isBlacklisted;
-      if (bl === 'blacklisted') match = match && r.isBlacklisted;
-      return match;
+  function renderPuroks() {
+    var groups = {};
+    allResidents.forEach(function(r) {
+      var label = purokOf(r), key = label.toLowerCase();
+      if (!groups[key]) groups[key] = { key: key, label: label || 'Not set', n: 0 };
+      groups[key].n++;
     });
-    currentPage = 1;
-    renderTable();
+    var list = Object.keys(groups).map(function(k) { return groups[k]; }).sort(function(a, b) { return b.n - a.n; });
+    var section = document.getElementById('purokSection');
+    section.classList.toggle('hidden', list.length < 2);
+    if (purokFilter !== null && !groups[purokFilter]) purokFilter = null;
+    var max = list.length ? list[0].n : 1;
+    document.getElementById('purokStrip').innerHTML = list.map(function(g) {
+      return '<button type="button" class="purok bg-white" data-purok="' + esc(g.key) + '" aria-pressed="' + (g.key === purokFilter) + '">' +
+        '<span class="purok-name">' + esc(g.label) + '</span><span class="purok-n">' + g.n + '</span>' +
+        '<span class="purok-bar" aria-hidden="true"><i style="width:' + Math.round(g.n / max * 100) + '%"></i></span></button>';
+    }).join('');
+  }
+
+  function applySearch(keepPage) {
+    var q = document.getElementById('searchInput').value.trim().toLowerCase();
+    var sort = document.getElementById('sortSelect').value;
+    filtered = allResidents.filter(function(r) {
+      var name = [r.firstName, r.middleName, r.lastName, r.suffix, r.residentName, r.firstName, r.lastName].filter(Boolean).join(' ').toLowerCase();
+      if (q && !(name.includes(q) || (r.email || '').toLowerCase().includes(q) || String(r.contactNumber || '').includes(q))) return false;
+      if (statusFilter === 'active' && r.isBlacklisted) return false;
+      if (statusFilter === 'blacklisted' && !r.isBlacklisted) return false;
+      return purokFilter === null || purokOf(r).toLowerCase() === purokFilter;
+    });
+    // 'recent' keeps the order the server sends
+    if (sort === 'name') filtered.sort(function(a, b) { return ((a.lastName || nameOf(a)) + ' ' + (a.firstName || '')).localeCompare((b.lastName || nameOf(b)) + ' ' + (b.firstName || '')); });
+    if (sort === 'requests') filtered.sort(function(a, b) { return (b.totalRequests || 0) - (a.totalRequests || 0); });
+    var pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    currentPage = keepPage === true ? Math.min(currentPage, pages) : 1;
+    renderList();
   }
 
   function initialsOf(name) {
     return String(name || '?').split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase() || '?';
   }
 
-  function renderTable() {
+  function renderList() {
     var start = (currentPage - 1) * pageSize;
     var page = filtered.slice(start, start + pageSize);
-    document.getElementById('resultInfo').textContent = filtered.length + ' resident(s)';
+    var list = document.getElementById('residentsList');
+    document.getElementById('resultInfo').textContent = filtered.length
+      ? (start + 1) + '–' + (start + page.length) + ' of ' + filtered.length
+      : '0 residents';
     document.getElementById('pageInfo').textContent = 'Page ' + currentPage + ' of ' + Math.max(1, Math.ceil(filtered.length / pageSize));
     document.getElementById('prevBtn').disabled = currentPage <= 1;
     document.getElementById('nextBtn').disabled = start + pageSize >= filtered.length;
     if (!page.length) {
-      document.getElementById('residentsTableBody').innerHTML = '<tr><td colspan="6" class="text-center py-10 text-gray-500">No residents found.</td></tr>';
+      list.innerHTML = allResidents.length
+        ? '<li class="res-state"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><p>No residents match these filters.</p><button type="button" class="admin-btn" data-reset>Clear filters</button></li>'
+        : '<li class="res-state"><i class="fa-solid fa-users" aria-hidden="true"></i><p>No residents yet. They appear here once someone submits a document request.</p></li>';
       return;
     }
-    document.getElementById('residentsTableBody').innerHTML = page.map(function(r) {
-      var id = r.id || r._id || r.residentId || '';
-      var name = r.residentName || ((r.firstName || '') + ' ' + (r.lastName || '') + ' ' + (r.suffix || '')).trim();
-      var isBlacklisted = r.isBlacklisted || false;
-      return '<tr class="border-t border-gray-50 hover:bg-blue-50 transition cursor-pointer ' + (isBlacklisted ? 'bg-red-50' : '') + '" onclick="openResidentModal(\'' + id + '\')">' +
-        '<td class="px-4 py-3"><div class="flex items-center gap-3">' +
-        '<span class="w-9 h-9 rounded-full bg-navy/10 text-navy text-xs font-bold flex items-center justify-center flex-shrink-0" aria-hidden="true">' + esc(initialsOf(name)) + '</span>' +
-        '<div class="min-w-0"><div class="font-semibold text-gray-800 text-sm">' + esc(name) +
-        (isBlacklisted ? ' <span class="ml-1 px-2 py-0.5 rounded-full text-[11px] bg-red-100 text-red-700 font-semibold">Blacklisted</span>' : '') +
-        '</div><div class="text-gray-500 text-xs break-all">' + esc(r.email || '') + '</div></div></div></td>' +
-        '<td class="px-4 py-3 text-xs text-gray-600">' + (r.age ? r.age + ' yrs' : '—') + ' / ' + esc(r.gender || '—') + '</td>' +
-        '<td class="px-4 py-3 text-xs text-gray-600">' + esc(r.purok || r.purokSitio || r.streetAddress || '—') + '</td>' +
-        '<td class="px-4 py-3 text-xs text-gray-600">' + esc(r.contactNumber || '—') + '</td>' +
-        '<td class="px-4 py-3 text-xs font-semibold text-gray-800">' + (r.totalRequests || 0) + '</td>' +
-        '<td class="px-4 py-3 flex gap-2" onclick="event.stopPropagation()">' +
-        '<button onclick="openResidentModal(\'' + id + '\')" class="text-xs bg-navy hover:bg-navy-dark text-white px-3 py-1.5 rounded-lg transition whitespace-nowrap">View Details</button>' +
-        (id ? '<button data-name="' + esc(name) + '" onclick="toggleBlacklist(\'' + id + '\',' + isBlacklisted + ',this.dataset.name)" class="text-xs ' + (isBlacklisted ? 'bg-navy hover:bg-navy-dark' : 'bg-red-600 hover:bg-red-700') + ' text-white px-3 py-1.5 rounded-lg transition whitespace-nowrap">' + (isBlacklisted ? 'Unblacklist' : 'Blacklist') + '</button>' : '') +
-        '</td></tr>';
+    list.innerHTML = page.map(function(r) {
+      var id = idOf(r), name = nameOf(r), black = !!r.isBlacklisted, purok = purokOf(r), n = r.totalRequests || 0;
+      return '<li class="res-row' + (black ? ' is-black' : '') + '" data-id="' + esc(id) + '">' +
+        '<div class="res-who"><span class="res-avatar" aria-hidden="true">' + esc(initialsOf(name)) + '</span><div class="min-w-0">' +
+          '<button type="button" class="res-open">' + esc(name) + '</button>' +
+          (black ? ' <span class="res-flag bg-red-100 text-red-700">Blacklisted</span>' : '') +
+          '<div class="res-email">' + esc(r.email || 'No email') + '</div></div></div>' +
+        '<div class="res-age"><span class="sr-only">Age and gender: </span>' + (r.age ? esc(r.age) + ' yrs' : '—') + ' · ' + esc(r.gender || '—') + '</div>' +
+        '<div class="res-purok"><span class="sr-only">Purok: </span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>' + esc(purok || '—') + '</div>' +
+        '<div class="res-phone"><span class="sr-only">Contact: </span>' + (r.contactNumber
+          ? '<a href="tel:' + esc(String(r.contactNumber).replace(/[^\d+]/g, '')) + '"><i class="fa-solid fa-phone" aria-hidden="true"></i>' + esc(r.contactNumber) + '</a>' : '—') + '</div>' +
+        '<div class="res-count"><strong>' + esc(n) + '</strong><span>' + (n === 1 ? ' request' : ' requests') + '</span></div>' +
+        '<div class="res-act">' + (id
+          ? '<button type="button" class="res-ban' + (black ? ' is-on' : '') + '" aria-label="' + (black ? 'Remove ' : 'Blacklist ') + esc(name) + (black ? ' from blacklist' : '') + '" title="' + (black ? 'Remove from blacklist' : 'Blacklist') + '"><i class="fa-solid ' + (black ? 'fa-user-check' : 'fa-user-slash') + '" aria-hidden="true"></i></button>' : '') +
+        '</div></li>';
     }).join('');
   }
 
   function changePage(dir) {
     var max = Math.ceil(filtered.length / pageSize);
     currentPage = Math.max(1, Math.min(max, currentPage + dir));
-    renderTable();
+    renderList();
+    document.querySelector('.res-directory').scrollIntoView({ block: 'nearest' });
   }
 
   async function toggleBlacklist(id, currently, name) {
     var action = currently ? 'unblacklist' : 'blacklist';
-    if (!await confirmDialog({ title: currently ? 'Remove from Blacklist' : 'Blacklist Resident', message: 'Are you sure you want to ' + action + ' ' + name + '?', confirmText: currently ? 'Unblacklist' : 'Blacklist', danger: !currently })) return;
+    if (!await confirmDialog({ title: currently ? 'Remove from Blacklist' : 'Blacklist Resident', message: 'Are you sure you want to ' + action + ' ' + name + '?', confirmText: currently ? 'Unblacklist' : 'Blacklist', danger: !currently })) return false;
     try {
       await patch('/admin/requests/' + id + '/blacklist', {blacklisted: !currently});
       Utils.showToast(name + ' has been ' + action + 'ed.', 'success');
       loadResidents();
+      return true;
     } catch(e) {
       Utils.showToast('Failed: ' + e.message, 'error');
+      return false;
     }
   }
 
-  document.getElementById('searchInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') applySearch(); });
+  function setStatus(value) {
+    statusFilter = value;
+    document.querySelectorAll('#statusTabs button').forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.status === value)); });
+  }
+
+  document.getElementById('residentsList').addEventListener('click', function(e) {
+    if (e.target.closest('[data-retry]')) return loadResidents();
+    if (e.target.closest('[data-reset]')) {
+      document.getElementById('searchInput').value = '';
+      setStatus(''); purokFilter = null; renderPuroks(); return applySearch();
+    }
+    var row = e.target.closest('.res-row');
+    if (!row || e.target.closest('a')) return;
+    var r = allResidentsMap[row.dataset.id];
+    if (!r) return;
+    if (e.target.closest('.res-ban')) return toggleBlacklist(row.dataset.id, !!r.isBlacklisted, nameOf(r));
+    openResidentModal(row.dataset.id);
+  });
+  document.getElementById('statusTabs').addEventListener('click', function(e) {
+    var b = e.target.closest('button');
+    if (b) { setStatus(b.dataset.status); applySearch(); }
+  });
+  document.getElementById('purokStrip').addEventListener('click', function(e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    purokFilter = purokFilter === b.dataset.purok ? null : b.dataset.purok;
+    this.querySelectorAll('button').forEach(function(x) { x.setAttribute('aria-pressed', String(x.dataset.purok === purokFilter)); });
+    applySearch();
+  });
+
   var searchTimer;
   document.getElementById('searchInput').addEventListener('input', function() { clearTimeout(searchTimer); searchTimer = setTimeout(applySearch, 200); });
-  document.getElementById('filterBlacklist').addEventListener('change', applySearch);
+  document.getElementById('sortSelect').addEventListener('change', function() { applySearch(); });
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeResidentModal();
+    if (e.key === 'Escape' && !document.getElementById('residentModal').classList.contains('hidden')) closeResidentModal();
   });
 
   var DOC_LABELS = {
@@ -322,7 +384,9 @@
     var r = allResidentsMap[id];
     if (!r) return;
     var modal = document.getElementById('residentModal');
+    lastTrigger = document.activeElement;
     modal.classList.remove('hidden');
+    document.getElementById('residentModalClose').focus();
     document.body.style.overflow = 'hidden';
     renderResidentModal(r, null);
     // Load requests for this resident
@@ -347,6 +411,7 @@
   function closeResidentModal() {
     document.getElementById('residentModal').classList.add('hidden');
     document.body.style.overflow = '';
+    if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
   }
 
   function infoCell(label, value) {
@@ -374,12 +439,18 @@
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 break-words">' +
       infoCell('Email', esc(r.email || '')) +
       infoCell('Contact', esc(r.contactNumber || '')) +
-      infoCell('Age', r.age ? r.age + ' yrs old' : '') +
+      infoCell('Age', r.age ? esc(r.age) + ' yrs old' : '') +
       infoCell('Gender', esc(r.gender || '')) +
       infoCell('Civil Status', esc(r.civilStatus || '')) +
       infoCell('Purok / Sitio', esc(r.purok || r.purokSitio || '')) +
       infoCell('Birthdate', r.birthdate ? Utils.formatDate(r.birthdate) : '') +
       '</div>';
+
+    var phone = String(r.contactNumber || '').replace(/[^\d+]/g, '');
+    document.getElementById('residentModalContact').innerHTML =
+      (phone ? '<a class="btn btn-secondary" href="tel:' + esc(phone) + '"><i class="fa-solid fa-phone" aria-hidden="true"></i>Call</a>' +
+               '<a class="btn btn-secondary" href="sms:' + esc(phone) + '"><i class="fa-solid fa-comment-sms" aria-hidden="true"></i>Text</a>' : '') +
+      (r.email ? '<a class="btn btn-secondary" href="mailto:' + esc(r.email) + '"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email</a>' : '');
 
     // Blacklist button
     document.getElementById('residentModalBlacklistBtn').innerHTML = id
@@ -429,16 +500,7 @@
   }
 
   async function modalToggleBlacklist(id, currently, name) {
-    var action = currently ? 'unblacklist' : 'blacklist';
-    if (!await confirmDialog({ title: currently ? 'Remove from Blacklist' : 'Blacklist Resident', message: 'Are you sure you want to ' + action + ' ' + name + '?', confirmText: currently ? 'Unblacklist' : 'Blacklist', danger: !currently })) return;
-    try {
-      await patch('/admin/requests/' + id + '/blacklist', {blacklisted: !currently});
-      Utils.showToast(name + ' has been ' + action + 'ed.', 'success');
-      closeResidentModal();
-      loadResidents();
-    } catch(e) {
-      Utils.showToast('Failed: ' + e.message, 'error');
-    }
+    if (await toggleBlacklist(id, currently, name)) closeResidentModal();
   }
 </script>
 <script src="/assets/admin-shell.js"></script>
