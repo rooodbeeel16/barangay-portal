@@ -11,10 +11,10 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <style>
-    /* ── A4 paper simulation ─────────────────────────── */
+    /* ── Paper simulation (A4 unless changed) ─────────────────────────── */
     .paper {
-      width: 210mm;
-      min-height: 297mm;
+      width: var(--paper-w, 210mm);
+      min-height: var(--paper-h, 297mm);
       padding: 20mm 20mm 36mm 20mm;
       background: #fff;
       box-shadow: 0 4px 32px rgba(0,0,0,.18);
@@ -116,12 +116,11 @@
       .print-wrapper { display: block !important; padding: 0 !important; background: white !important; }
       .paper {
         width: 100%;
-        height: 297mm;
+        height: var(--paper-h, 297mm);
         box-shadow: none;
         margin: 0;
         padding: 14mm 18mm 32mm 18mm;
       }
-      @page { size: A4; margin: 0; }
     }
 
     /* ── Embed mode (iframe preview) ─────────────────── */
@@ -132,6 +131,7 @@
     html.embed-mode .paper { box-shadow: none !important; margin: 0 !important; }
 
   </style>
+  <style id="pageSizeStyle">@page { size: A4; margin: 0; }</style>
   <script>(function(){
     if(new URLSearchParams(location.search).get('embed')==='1'){
       document.documentElement.classList.add('embed-mode');
@@ -172,6 +172,9 @@
 
     <!-- Action Buttons -->
     <div class="flex items-center gap-2 sm:gap-3 ml-auto flex-wrap justify-end">
+
+      <select id="paperSize" aria-label="Paper size" onchange="setPaperSize(this.value)"
+        class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-gray-800 cursor-pointer"></select>
 
       <!-- Print -->
       <button onclick="handlePrint()"
@@ -248,7 +251,7 @@
     <p class="text-sm text-gray-400 mt-1">Check that the request ID is valid and try again.</p>
   </div>
 
-  <!-- A4 paper -->
+  <!-- Paper -->
   <div class="paper" id="paper">
 
     <!-- Document header -->
@@ -564,6 +567,20 @@
     document.execCommand(cmd, false, val !== undefined ? val : null);
   }
 
+  // ── Paper size ────────────────────────────────────────
+  var paperSize = new URLSearchParams(location.search).get('size');
+  if (!Utils.PAPER_SIZES[paperSize]) paperSize = 'a4';
+
+  function setPaperSize(key) {
+    var p = Utils.PAPER_SIZES[key];
+    paperSize = key;
+    document.documentElement.style.setProperty('--paper-w', p.w + 'mm');
+    document.documentElement.style.setProperty('--paper-h', p.h + 'mm');
+    document.getElementById('pageSizeStyle').textContent = '@page { size: ' + p.w + 'mm ' + p.h + 'mm; margin: 0; }';
+  }
+  document.getElementById('paperSize').innerHTML = Utils.paperOptions(paperSize);
+  setPaperSize(paperSize);
+
   // ── Actions ───────────────────────────────────────────
   function handlePrint() {
     window.print();
@@ -573,7 +590,7 @@
     if (!requestId) return;
     var token = localStorage.getItem('authToken');
     // Fetch PDF as blob then trigger download
-    fetch('/api/pdf/generate/' + requestId, {
+    fetch('/api/pdf/generate/' + requestId + '?size=' + paperSize, {
       headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(res) {
       if (!res.ok) throw new Error('PDF generation failed');

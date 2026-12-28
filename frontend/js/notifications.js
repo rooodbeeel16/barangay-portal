@@ -172,8 +172,11 @@
         color: #fff;
         font-size: 10px;
         font-weight: 700;
-        line-height: 18px;
-        text-align: center;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
         padding: 0 4px;
         border: 2px solid #fff;
         pointer-events: none;

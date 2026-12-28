@@ -11,7 +11,7 @@ const router = Router();
 // Generate and download a document PDF (admin only)
 router.get('/generate/:requestId', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { buffer, filename } = await generateDocumentPDF(req.params.requestId);
+    const { buffer, filename } = await generateDocumentPDF(req.params.requestId, String(req.query.size));
 
     await logAudit({
       action: 'PDF_GENERATED',
@@ -35,7 +35,7 @@ router.get('/generate/:requestId', requireAuth, async (req: AuthRequest, res: Re
 // Preview a document PDF inline in the browser (admin only)
 router.get('/preview/:requestId', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { buffer, filename } = await generateDocumentPDF(req.params.requestId);
+    const { buffer, filename } = await generateDocumentPDF(req.params.requestId, String(req.query.size));
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);

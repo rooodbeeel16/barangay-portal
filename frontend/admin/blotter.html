@@ -13,9 +13,6 @@
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
   <style>
     :root {
       --c-primary: #17365c;
@@ -505,18 +502,6 @@
 
 <script>
   // ══════════════════════════════════════════════════════
-  //  TOASTR CONFIG
-  // ══════════════════════════════════════════════════════
-  toastr.options = {
-    closeButton: true,
-    progressBar: true,
-    positionClass: 'toast-top-right',
-    timeOut: 4000,
-    extendedTimeOut: 1500,
-    preventDuplicates: true
-  };
-
-  // ══════════════════════════════════════════════════════
   //  STATE
   // ══════════════════════════════════════════════════════
   let _pendingDeleteId   = null;
@@ -772,11 +757,11 @@
       const val = el ? el.value.trim() : '';
       if (!val) {
         if (el) { el.classList.add('error'); el.focus(); }
-        if (!hasError) toastr.warning(`"${label}" is required.`);
+        if (!hasError) Utils.showToast(`"${label}" is required.`, 'warning');
         hasError = true;
       } else if (id === 'narrative' && val.length < 10) {
         if (el) { el.classList.add('error'); el.focus(); }
-        if (!hasError) toastr.warning('Narrative must be at least 10 characters.');
+        if (!hasError) Utils.showToast('Narrative must be at least 10 characters.', 'warning');
         hasError = true;
       } else {
         if (el) el.classList.remove('error');
@@ -821,7 +806,7 @@
     try {
       const result = await post('/blotter', body);
       const caseNumber = result.caseNumber || result.data?.caseNumber || result.id || 'N/A';
-      toastr.success(`Blotter case <strong>${caseNumber}</strong> has been filed successfully.`);
+      Utils.showToast(`Blotter case ${caseNumber} has been filed successfully.`, 'success');
       closeCreateModal();
       await Promise.all([loadStats(), loadCases()]);
     } catch (err) {
@@ -832,7 +817,7 @@
         const fields = Object.entries(fe).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ');
         msg += ' — ' + fields;
       }
-      toastr.error(msg);
+      Utils.showToast(msg, 'error');
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> File Blotter Case';
@@ -871,13 +856,13 @@
 
     try {
       await del(`/blotter/${_pendingDeleteId}`);
-      toastr.success(`Case ${_pendingDeleteCase} has been deleted.`);
+      Utils.showToast(`Case ${_pendingDeleteCase} has been deleted.`, 'success');
       closeDeleteModal();
       await Promise.all([loadStats(), loadCases()]);
     } catch (err) {
       console.error('Delete failed:', err);
       const msg = err?.message || err?.error || 'Failed to delete case.';
-      toastr.error(msg);
+      Utils.showToast(msg, 'error');
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fa-solid fa-trash mr-1"></i> Delete';
@@ -967,13 +952,6 @@
     return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
   }
 
-  // ── window.showToast shim ──
-  window.showToast = function(message, type) {
-    if (type === 'success') toastr.success(message);
-    else if (type === 'error') toastr.error(message);
-    else if (type === 'warning') toastr.warning(message);
-    else toastr.info(message);
-  };
 </script>
 <script src="/assets/admin-shell.js"></script>
 </body>

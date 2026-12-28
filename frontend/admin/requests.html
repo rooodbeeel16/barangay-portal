@@ -13,9 +13,6 @@
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
   <style>
     /* Page-specific overrides — shared styles in admin.css */
   </style>
@@ -292,8 +289,6 @@
 <script src="/js/auth.js"></script>
 <script src="/js/notifications.js"></script>
 <script>
-  toastr.options = { positionClass: 'toast-top-right', timeOut: 3500, progressBar: true, closeButton: true };
-
   function toggleProfileDropdown() {
     var menu = document.getElementById('profileMenu');
     var chevron = document.getElementById('profileChevron');
@@ -454,7 +449,7 @@
     await Promise.all(promises);
     clearSelection();
     loadRequests();
-    toastr.success('Updated ' + ids.length + ' request(s) to <strong>' + newStatus.replace('_', ' ') + '</strong>', 'Bulk Update');
+    Utils.showToast('Updated ' + ids.length + ' request(s) to ' + newStatus.replace('_', ' '), 'success');
   }
 
   document.getElementById('filterSearch').addEventListener('keydown', function(e) { if (e.key === 'Enter') applyFilters(); });
@@ -541,7 +536,7 @@
       document.getElementById('wiFormFooter').classList.add('hidden');
       document.getElementById('wiReceiptPanel').classList.remove('hidden');
       loadRequests();
-      toastr.success('Walk-in request submitted! Tracking ID: <strong>' + wiLastTrackingId + '</strong>', 'Success');
+      Utils.showToast('Walk-in request submitted! Tracking ID: ' + wiLastTrackingId, 'success');
     } catch(e) {
       errEl.textContent = 'Error: ' + e.message; errEl.classList.remove('hidden');
     } finally {

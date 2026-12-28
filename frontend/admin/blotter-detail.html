@@ -13,9 +13,6 @@
   <link rel="stylesheet" href="/assets/admin.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
   <style>
     :root { --c-primary:#17365c; --c-accent:#f59e0b; }
 
@@ -339,8 +336,6 @@ var STATUS_DOT = {
   ESCALATED:'bg-red-500', ESCALATED_RETURNED:'bg-purple-500', DISMISSED:'bg-gray-400'
 };
 
-toastr.options = { positionClass:'toast-top-right', timeOut:3500, progressBar:true, closeButton:true };
-
 // ─── Globals ─────────────────────────────────────────────────────────────────
 var caseId = new URLSearchParams(window.location.search).get('id');
 window.caseData = null;
@@ -435,7 +430,7 @@ async function downloadPDF(url, filename) {
   try {
     var token = localStorage.getItem('authToken');
     var resp = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
-    if (!resp.ok) { toastr.error('Failed to generate PDF'); return; }
+    if (!resp.ok) { Utils.showToast('Failed to generate PDF', 'error'); return; }
     var blob = await resp.blob();
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -443,16 +438,16 @@ async function downloadPDF(url, filename) {
     document.body.appendChild(a);
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  } catch(e) { toastr.error('PDF generation failed'); }
+  } catch(e) { Utils.showToast('PDF generation failed', 'error'); }
 }
 async function previewPDF(url) {
   try {
     var token = localStorage.getItem('authToken');
     var resp = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
-    if (!resp.ok) { toastr.error('Failed to generate PDF'); return; }
+    if (!resp.ok) { Utils.showToast('Failed to generate PDF', 'error'); return; }
     var blob = await resp.blob();
     window.open(URL.createObjectURL(blob), '_blank');
-  } catch(e) { toastr.error('PDF generation failed'); }
+  } catch(e) { Utils.showToast('PDF generation failed', 'error'); }
 }
 
 // ─── Load case ───────────────────────────────────────────────────────────────
@@ -735,9 +730,9 @@ async function toggleKpItem(field, value) {
       var el = document.getElementById(id); if (el && el.checked) checked++;
     });
     updateKpProgress(checked);
-    toastr.success('Checklist updated');
+    Utils.showToast('Checklist updated', 'success');
   } catch(e) {
-    toastr.error('Failed to update checklist: '+(e&&e.message?e.message:'Error'));
+    Utils.showToast('Failed to update checklist: '+(e&&e.message?e.message:'Error'), 'error');
     // Revert checkbox
     var fieldToId = { summonsIssuedToComplainant:'kpSummonsComplainant', summonsIssuedToRespondent:'kpSummonsRespondent', firstHearingConducted:'kpHearing1', secondHearingConducted:'kpHearing2', thirdHearingConducted:'kpHearing3' };
     var el = document.getElementById(fieldToId[field]);
@@ -783,15 +778,15 @@ function renderCaseNotes(data) {
 
 async function addNote() {
   var text = (document.getElementById('newNoteText').value || '').trim();
-  if (!text) { toastr.warning('Please enter a note.'); return; }
+  if (!text) { Utils.showToast('Please enter a note.', 'warning'); return; }
   try {
     await post('/blotter/'+caseId+'/notes', { note: text });
     document.getElementById('newNoteText').value = '';
-    toastr.success('Note added');
+    Utils.showToast('Note added', 'success');
     var data = await get('/blotter/'+caseId);
     window.caseData = data;
     renderCaseNotes(data);
-  } catch(e) { toastr.error('Failed to add note: '+(e&&e.message?e.message:'Error')); }
+  } catch(e) { Utils.showToast('Failed to add note: '+(e&&e.message?e.message:'Error'), 'error'); }
 }
 
 // ─── Case Info Card ──────────────────────────────────────────────────────────
@@ -883,20 +878,20 @@ function onStatusTargetChange() {
 
 async function updateStatus() {
   var newStatus = (document.getElementById('newStatusSelect')||{}).value || '';
-  if (!newStatus) { toastr.warning('Please select a new status.'); return; }
+  if (!newStatus) { Utils.showToast('Please select a new status.', 'warning'); return; }
   var remarks = (document.getElementById('statusRemarks')||{}).value || '';
   var payload = { newStatus: newStatus, remarks: remarks };
 
   if (newStatus === 'SETTLED') {
     var rn = ((document.getElementById('resolutionNotes')||{}).value||'').trim();
     var st = ((document.getElementById('settlementTerms')||{}).value||'').trim();
-    if (!rn || !st) { toastr.warning('Please fill in Resolution Notes and Settlement Terms.'); return; }
+    if (!rn || !st) { Utils.showToast('Please fill in Resolution Notes and Settlement Terms.', 'warning'); return; }
     payload.resolutionNotes = rn;
     payload.settlementTerms = st;
   }
   if (newStatus === 'ESCALATED') {
     var er = ((document.getElementById('escalationReason')||{}).value||'').trim();
-    if (!er) { toastr.warning('Please enter an escalation reason.'); return; }
+    if (!er) { Utils.showToast('Please enter an escalation reason.', 'warning'); return; }
     payload.escalationReason = er;
   }
 
@@ -906,10 +901,10 @@ async function updateStatus() {
   if (btn) { btn.disabled = true; btn.textContent = 'Updating…'; }
   try {
     await patch('/blotter/'+caseId+'/status', payload);
-    toastr.success('Status updated to <strong>'+(STATUS_LABELS[newStatus]||newStatus)+'</strong>', 'Status Updated');
+    Utils.showToast('Status updated to '+(STATUS_LABELS[newStatus]||newStatus), 'success');
     setTimeout(function() { loadCase(); }, 1200);
   } catch(e) {
-    toastr.error('Failed to update status: '+(e&&e.message?e.message:'Error'));
+    Utils.showToast('Failed to update status: '+(e&&e.message?e.message:'Error'), 'error');
     if (btn) { btn.disabled = false; btn.textContent = 'Update Status'; }
   }
 }
@@ -993,7 +988,7 @@ async function saveEdit() {
   var nature = ((document.getElementById('editNature')||{}).value||'').trim();
   var bookPage = ((document.getElementById('editBookPage')||{}).value||'').trim();
   var narrative = ((document.getElementById('editNarrative')||{}).value||'').trim();
-  if (!date || !location || !nature || !narrative) { toastr.warning('Please fill in all required fields.'); return; }
+  if (!date || !location || !nature || !narrative) { Utils.showToast('Please fill in all required fields.', 'warning'); return; }
   var btn = document.getElementById('saveEditBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
   try {
@@ -1002,10 +997,10 @@ async function saveEdit() {
       incidentLocation: location, natureOfComplaint: nature,
       blotterBookPage: bookPage, narrative: narrative
     });
-    toastr.success('Incident details updated');
+    Utils.showToast('Incident details updated', 'success');
     setTimeout(function() { loadCase(); }, 800);
   } catch(e) {
-    toastr.error('Failed to save: '+(e&&e.message?e.message:'Error'));
+    Utils.showToast('Failed to save: '+(e&&e.message?e.message:'Error'), 'error');
     if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
   }
 }
@@ -1025,7 +1020,7 @@ function openHearingModal() {
 function openEditHearingModal(hearingId) {
   var hearings = (window.caseData && window.caseData.hearings) || [];
   var h = hearings.find(function(x){ return (x.id||x._id) == hearingId; });
-  if (!h) { toastr.error('Hearing not found'); return; }
+  if (!h) { Utils.showToast('Hearing not found', 'error'); return; }
   document.getElementById('hearingModalTitle').textContent = 'Edit Hearing';
   document.getElementById('editHearingId').value = hearingId;
   document.getElementById('hearingDate').value = (h.hearingDate||h.date||'').substring(0,10);
@@ -1069,7 +1064,7 @@ async function submitAddHearing() {
   var time = (document.getElementById('hearingTime')||{}).value||'';
   var venue = ((document.getElementById('hearingVenue')||{}).value||'').trim();
   var notes = ((document.getElementById('hearingNotes')||{}).value||'').trim();
-  if (!date || !time || !venue) { toastr.warning('Date, time and venue are required.'); return; }
+  if (!date || !time || !venue) { Utils.showToast('Date, time and venue are required.', 'warning'); return; }
 
   var attendance = [];
   document.querySelectorAll('#attendanceBody tr').forEach(function(tr) {
@@ -1085,10 +1080,10 @@ async function submitAddHearing() {
   try {
     if (editId) {
       await patch('/blotter/'+caseId+'/hearings/'+editId, { date:date, time:time, venue:venue, notes:notes, attendance:attendance });
-      toastr.success('Hearing updated');
+      Utils.showToast('Hearing updated', 'success');
     } else {
       await post('/blotter/'+caseId+'/hearings', { date:date, time:time, venue:venue, notes:notes, attendance:attendance });
-      toastr.success('Hearing added');
+      Utils.showToast('Hearing added', 'success');
     }
     closeHearingModal();
     var data = await get('/blotter/'+caseId);
@@ -1096,7 +1091,7 @@ async function submitAddHearing() {
     renderHearings(data);
     populateSummonsSelect(data.hearings||[]);
   } catch(e) {
-    toastr.error('Failed: '+(e&&e.message?e.message:'Error'));
+    Utils.showToast('Failed: '+(e&&e.message?e.message:'Error'), 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Save Hearing'; }
   }
@@ -1117,14 +1112,14 @@ async function confirmDeleteHearing() {
   if (btn) { btn.disabled = true; btn.textContent = 'Deleting…'; }
   try {
     await del('/blotter/'+caseId+'/hearings/'+_pendingDeleteHearingId);
-    toastr.success('Hearing deleted');
+    Utils.showToast('Hearing deleted', 'success');
     closeDeleteModal();
     var data = await get('/blotter/'+caseId);
     window.caseData = data;
     renderHearings(data);
     populateSummonsSelect(data.hearings||[]);
   } catch(e) {
-    toastr.error('Failed to delete: '+(e&&e.message?e.message:'Error'));
+    Utils.showToast('Failed to delete: '+(e&&e.message?e.message:'Error'), 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Delete'; }
   }
@@ -1185,7 +1180,7 @@ function onSummonsHearingChange() {
 async function printSummons() {
   var hDate = (document.getElementById('summonsDate')||{}).value||'';
   var hTime = (document.getElementById('summonsTime')||{}).value||'';
-  if (!hDate || !hTime) { toastr.warning('Please select or enter a hearing date and time.'); return; }
+  if (!hDate || !hTime) { Utils.showToast('Please select or enter a hearing date and time.', 'warning'); return; }
   var party = _summonPartyType || 'COMPLAINANT';
   closeSummonsModal();
   await previewPDF('/api/pdf/blotter/summons/'+caseId+'/'+party+'?hearingDate='+encodeURIComponent(hDate)+'&hearingTime='+encodeURIComponent(hTime));

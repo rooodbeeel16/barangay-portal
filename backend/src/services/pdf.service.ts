@@ -3,11 +3,18 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { BARANGAY, PICKUP_NOTE } from '../config/constants';
 import { db } from '../config/firebase';
+import { renderDocumentPDF } from './document-pdf';
 import * as admin from 'firebase-admin';
 
 // A4 page dimensions in points (1 inch = 72 pts)
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
+// Paper choices for resident documents (points)
+export const PAPER_SIZES: Record<string, [number, number]> = {
+  a4: [A4_WIDTH, A4_HEIGHT],
+  letter: [612, 792], // 8.5 x 11 in
+  long: [612, 936], // 8.5 x 13 in
+};
 const MARGIN = 57; // ~2 cm
 const PRIMARY = rgb(0.07, 0.23, 0.37); // #1e3a5f
 const GOLD = rgb(0.55, 0.42, 0.07);
@@ -113,7 +120,7 @@ async function addDocumentHeader(pdfDoc: PDFDocument, page: PDFPage, boldFont: P
   const logoY = height - 30 - logoSize;
 
   if (logoImage) {
-    page.drawImage(logoImage, { x: (A4_WIDTH - logoSize) / 2, y: logoY, width: logoSize, height: logoSize });
+    page.drawImage(logoImage, { x: (page.getWidth() - logoSize) / 2, y: logoY, width: logoSize, height: logoSize });
   }
 
   const textStart = logoImage ? logoY - 14 : height - 50;
@@ -167,23 +174,7 @@ function addControlDateLine(page: PDFPage, regularFont: PDFFont, trackingId: str
   page.drawText(`${label}: ${trackingId}`, { x: MARGIN, y, font: regularFont, size: 9, color: MID });
   const dateText = `Date: ${dateStr}`;
   const dateW = regularFont.widthOfTextAtSize(dateText, 9);
-  page.drawText(dateText, { x: A4_WIDTH - MARGIN - dateW, y, font: regularFont, size: 9, color: MID });
-}
-
-// Fee box (right side)
-function addFeeBox(page: PDFPage, boldFont: PDFFont, regularFont: PDFFont, fees: Array<{ description: string; amount: number }> | undefined, totalFees: number | undefined, y: number) {
-  if (!totalFees && (!fees || !fees.length)) return;
-  const total = totalFees ?? (fees ?? []).reduce((s, f) => s + (parseFloat(String(f.amount)) || 0), 0);
-  if (total <= 0) return;
-  const bx = A4_WIDTH - MARGIN - 160;
-  const by = y - 55;
-  page.drawRectangle({ x: bx, y: by, width: 160, height: 65, borderColor: PRIMARY, borderWidth: 1 });
-  page.drawRectangle({ x: bx, y: by + 45, width: 160, height: 20, color: PRIMARY });
-  const feeLabel = 'OFFICIAL FEES';
-  const feeLabelW = boldFont.widthOfTextAtSize(feeLabel, 9);
-  page.drawText(feeLabel, { x: bx + (160 - feeLabelW) / 2, y: by + 50, font: boldFont, size: 9, color: rgb(1, 1, 1) });
-  page.drawText(`\u20B1${total.toFixed(2)}`, { x: bx + 10, y: by + 26, font: boldFont, size: 16, color: PRIMARY });
-  page.drawText(total > 0 ? 'Amount Due' : 'No Fee', { x: bx + 10, y: by + 10, font: regularFont, size: 8, color: MID });
+  page.drawText(dateText, { x: page.getWidth() - MARGIN - dateW, y, font: regularFont, size: 9, color: MID });
 }
 
 // Full name helper
@@ -191,251 +182,7 @@ function fullName(data: RequestData): string {
   return `${data.firstName} ${data.middleName ? data.middleName + ' ' : ''}${data.lastName}${data.suffix ? ' ' + data.suffix : ''}`;
 }
 
-// Address helper
-function address(data: RequestData): string {
-  const purok = data.purokSitio || '';
-  const street = data.streetAddress || '';
-  const parts = [purok, street].filter(Boolean);
-  return `${parts.join(', ')}, ${BARANGAY.name}, Sorsogon City, Sorsogon`;
-}
-
 const DEFAULT_CAPTAIN = 'Paquito Eduarte';
-
-// Generate Barangay Clearance
-export async function generateBarangayClearance(data: RequestData, captainName: string): Promise<Buffer> {
-  const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const italicFont = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-
-  let y = await addDocumentHeader(pdfDoc, page, boldFont, regularFont, 'Barangay Clearance');
-
-  addControlDateLine(page, regularFont, data.trackingId, y);
-  y -= 30;
-
-  drawCenteredText(page, 'TO WHOM IT MAY CONCERN:', y, boldFont, 11, DARK);
-  y -= 28;
-
-  const name = fullName(data).toUpperCase();
-  const addr = address(data);
-  const contentW = A4_WIDTH - MARGIN * 2;
-
-  const paragraphs = [
-    `       This is to certify that ${name}, ${data.age || ''} years old, ${data.civilStatus || ''}, ${data.gender || ''}, a resident of ${addr}, is personally known to this office and is a bonafide resident of this barangay.`,
-    `       This further certifies that he/she has no derogatory record filed in this office and is a person of good moral character and law-abiding citizen of this community.`,
-    `       This certification is being issued upon the request of the above-named person for the purpose of ${data.purpose} and for whatever legal purpose it may serve.`,
-  ];
-
-  for (const para of paragraphs) {
-    y = drawParagraph(page, para, MARGIN, y, regularFont, 11, contentW, 18, DARK);
-    y -= 10;
-  }
-
-  y -= 10;
-  page.drawText('Valid for six (6) months from date of issue.', { x: MARGIN, y, font: italicFont, size: 9, color: MID });
-  y -= 40;
-
-  addFeeBox(page, boldFont, regularFont, data.fees, data.totalFees, y + 55);
-  addSignatureBlock(page, boldFont, regularFont, captainName || DEFAULT_CAPTAIN, y);
-  addFooter(page, italicFont, data.trackingId);
-
-  return Buffer.from(await pdfDoc.save());
-}
-
-// Generate Certificate of Residency
-export async function generateCertificateOfResidency(data: RequestData, captainName: string): Promise<Buffer> {
-  const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const italicFont = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-
-  let y = await addDocumentHeader(pdfDoc, page, boldFont, regularFont, 'Certificate of Residency');
-
-  addControlDateLine(page, regularFont, data.trackingId, y);
-  y -= 30;
-
-  drawCenteredText(page, 'TO WHOM IT MAY CONCERN:', y, boldFont, 11, DARK);
-  y -= 28;
-
-  const name = fullName(data).toUpperCase();
-  const addr = address(data);
-  const contentW = A4_WIDTH - MARGIN * 2;
-
-  const paragraphs = [
-    `       This is to certify that ${name}, ${data.age || ''} years old, ${data.civilStatus || ''}, ${data.gender || ''}, is a bonafide resident of ${addr}.`,
-    `       This certification is issued to attest to the above-named person's residency in this barangay for a period of more than six (6) months.`,
-    `       This certification is being issued upon the request of the above-named person for the purpose of ${data.purpose} and for whatever legal purpose it may serve.`,
-  ];
-
-  for (const para of paragraphs) {
-    y = drawParagraph(page, para, MARGIN, y, regularFont, 11, contentW, 18, DARK);
-    y -= 10;
-  }
-
-  y -= 40;
-  addSignatureBlock(page, boldFont, regularFont, captainName || DEFAULT_CAPTAIN, y);
-  addFooter(page, italicFont, data.trackingId);
-
-  return Buffer.from(await pdfDoc.save());
-}
-
-// Generate Certificate of Indigency
-export async function generateCertificateOfIndigency(data: RequestData, captainName: string): Promise<Buffer> {
-  const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const italicFont = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-
-  let y = await addDocumentHeader(pdfDoc, page, boldFont, regularFont, 'Certificate of Indigency');
-
-  addControlDateLine(page, regularFont, data.trackingId, y);
-  y -= 30;
-
-  drawCenteredText(page, 'TO WHOM IT MAY CONCERN:', y, boldFont, 11, DARK);
-  y -= 28;
-
-  const name = fullName(data).toUpperCase();
-  const addr = address(data);
-  const contentW = A4_WIDTH - MARGIN * 2;
-
-  const paragraphs = [
-    `       This is to certify that ${name}, ${data.age || ''} years old, ${data.civilStatus || ''}, ${data.gender || ''}, a resident of ${addr}, belongs to the indigent sector of our community.`,
-    `       This further certifies that the above-named person and his/her family are among the economically disadvantaged members of our community who are dependent on daily wages or minimum income for livelihood.`,
-    `       This certification is being issued upon his/her request for the purpose of ${data.purpose} and for whatever legal purpose it may serve.`,
-  ];
-
-  for (const para of paragraphs) {
-    y = drawParagraph(page, para, MARGIN, y, regularFont, 11, contentW, 18, DARK);
-    y -= 10;
-  }
-
-  y -= 40;
-  addSignatureBlock(page, boldFont, regularFont, captainName || DEFAULT_CAPTAIN, y);
-  addFooter(page, italicFont, data.trackingId);
-
-  return Buffer.from(await pdfDoc.save());
-}
-
-// Generate Business Permit Endorsement
-export async function generateBusinessPermitEndorsement(data: RequestData, captainName: string): Promise<Buffer> {
-  const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const italicFont = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-
-  let y = await addDocumentHeader(pdfDoc, page, boldFont, regularFont, 'Business Permit Endorsement');
-
-  addControlDateLine(page, regularFont, data.trackingId, y, 'Ref. No.');
-  y -= 30;
-
-  drawCenteredText(page, 'TO THE CITY BUSINESS PERMIT AND LICENSING OFFICE', y, boldFont, 10, DARK);
-  y -= 16;
-  drawCenteredText(page, 'City of Sorsogon, Sorsogon', y, regularFont, 10, MID);
-  y -= 30;
-
-  const name = fullName(data).toUpperCase();
-  const addr = address(data);
-  const contentW = A4_WIDTH - MARGIN * 2;
-
-  const paragraphs = [
-    `       This is to endorse ${name}, a bonafide resident of ${addr}, who is applying for a business permit/license.`,
-    `       This endorsement certifies that the above-named person is known to this office and that the establishment is located within the jurisdiction of ${BARANGAY.name}, Sorsogon City.`,
-    `       Purpose: ${data.purpose}`,
-    `       We recommend favorable action on this application.`,
-  ];
-
-  for (const para of paragraphs) {
-    y = drawParagraph(page, para, MARGIN, y, regularFont, 11, contentW, 18, DARK);
-    y -= 10;
-  }
-
-  y -= 40;
-  addSignatureBlock(page, boldFont, regularFont, captainName || DEFAULT_CAPTAIN, y);
-  addFooter(page, italicFont, data.trackingId);
-
-  return Buffer.from(await pdfDoc.save());
-}
-
-// Generate Incident Report
-export async function generateIncidentReport(data: RequestData, captainName: string): Promise<Buffer> {
-  const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
-
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const italicFont = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
-
-  let y = await addDocumentHeader(pdfDoc, page, boldFont, regularFont, 'Incident Report');
-
-  addControlDateLine(page, regularFont, data.trackingId, y, 'Report No.');
-  y -= 35;
-
-  const name = fullName(data);
-  const addr = address(data);
-  const contentW = A4_WIDTH - MARGIN * 2;
-
-  // Complainant info section
-  page.drawText('COMPLAINANT INFORMATION', { x: MARGIN, y, font: boldFont, size: 10, color: PRIMARY });
-  y -= 5;
-  drawLine(page, y, MARGIN, A4_WIDTH - MARGIN, PRIMARY, 0.5);
-  y -= 18;
-
-  const fields: [string, string][] = [
-    ['Name', name],
-    ['Age', String(data.age || 'N/A')],
-    ['Gender', data.gender || 'N/A'],
-    ['Civil Status', data.civilStatus || 'N/A'],
-    ['Address', addr],
-  ];
-
-  for (const [label, value] of fields) {
-    page.drawText(`${label}:`, { x: MARGIN, y, font: boldFont, size: 10, color: MID });
-    y = drawParagraph(page, value, MARGIN + 100, y, regularFont, 10, contentW - 100, 16, DARK);
-    y -= 4;
-  }
-
-  y -= 12;
-  page.drawText('INCIDENT DETAILS', { x: MARGIN, y, font: boldFont, size: 10, color: PRIMARY });
-  y -= 5;
-  drawLine(page, y, MARGIN, A4_WIDTH - MARGIN, PRIMARY, 0.5);
-  y -= 18;
-
-  page.drawText('Nature / Description of Incident:', { x: MARGIN, y, font: boldFont, size: 10, color: MID });
-  y -= 16;
-  y = drawParagraph(page, `       ${data.purpose}`, MARGIN, y, regularFont, 11, contentW, 18, DARK);
-
-  y -= 40;
-
-  // Dual signature: Secretary + Captain
-  const secX = MARGIN;
-  const capX = A4_WIDTH / 2 + 20;
-
-  page.drawText('Prepared by:', { x: secX, y, font: regularFont, size: 9, color: DARK });
-  page.drawText('Noted by:', { x: capX, y, font: regularFont, size: 9, color: DARK });
-  y -= 40;
-
-  page.drawLine({ start: { x: secX, y: y + 8 }, end: { x: secX + 170, y: y + 8 }, thickness: 1, color: DARK });
-  page.drawLine({ start: { x: capX, y: y + 8 }, end: { x: capX + 170, y: y + 8 }, thickness: 1, color: DARK });
-
-  page.drawText('Barangay Secretary', { x: secX, y, font: regularFont, size: 9, color: DARK });
-  page.drawText((captainName || DEFAULT_CAPTAIN).toUpperCase(), { x: capX, y, font: boldFont, size: 10, color: PRIMARY });
-  y -= 13;
-  page.drawText('Punong Barangay', { x: capX, y, font: regularFont, size: 9, color: DARK });
-  y -= 12;
-  page.drawText(BARANGAY.name, { x: capX, y, font: regularFont, size: 9, color: MID });
-
-  addFooter(page, italicFont, data.trackingId);
-
-  return Buffer.from(await pdfDoc.save());
-}
 
 // Generate DTS Slip (2 copies on one page)
 export async function generateDTSSlip(data: RequestData): Promise<Buffer> {
@@ -528,38 +275,17 @@ export async function generateDTSSlip(data: RequestData): Promise<Buffer> {
 }
 
 // Main generator function
-export async function generateDocumentPDF(requestId: string): Promise<{ buffer: Buffer; filename: string }> {
+export async function generateDocumentPDF(requestId: string, paperSize = 'a4'): Promise<{ buffer: Buffer; filename: string }> {
   const docSnap = await db().collection('requests').doc(requestId).get();
   if (!docSnap.exists) throw new Error('Request not found');
 
   const data = docSnap.data() as RequestData;
 
-  // Get captain name from config
+  // Same config the preview page reads
   const configSnap = await db().collection('_config').doc('barangay').get();
-  const captainName = configSnap.exists ? (configSnap.data()?.captainName || '') : '';
-
-  let buffer: Buffer;
+  const paper = PAPER_SIZES[paperSize] || PAPER_SIZES.a4;
   const filename = `${data.trackingId}_${data.documentType}.pdf`;
-
-  switch (data.documentType) {
-    case 'BARANGAY_CLEARANCE':
-      buffer = await generateBarangayClearance(data, captainName);
-      break;
-    case 'CERTIFICATE_OF_RESIDENCY':
-      buffer = await generateCertificateOfResidency(data, captainName);
-      break;
-    case 'CERTIFICATE_OF_INDIGENCY':
-      buffer = await generateCertificateOfIndigency(data, captainName);
-      break;
-    case 'BUSINESS_PERMIT_ENDORSEMENT':
-      buffer = await generateBusinessPermitEndorsement(data, captainName);
-      break;
-    case 'INCIDENT_REPORT':
-      buffer = await generateIncidentReport(data, captainName);
-      break;
-    default:
-      throw new Error(`Unknown document type: ${data.documentType}`);
-  }
+  const buffer = await renderDocumentPDF(data, configSnap.data(), paper);
 
   await db().collection('requests').doc(requestId).update({
     pdfGeneratedAt: admin.firestore.FieldValue.serverTimestamp(),

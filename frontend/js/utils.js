@@ -1,4 +1,16 @@
 const Utils = {
+  // Paper choices for resident documents, in millimetres
+  PAPER_SIZES: {
+    a4: { label: 'A4', w: 210, h: 297 },
+    letter: { label: 'Letter (8.5 × 11)', w: 215.9, h: 279.4 },
+    long: { label: 'Long (8.5 × 13)', w: 215.9, h: 330.2 },
+  },
+
+  paperOptions(selected) {
+    return Object.entries(this.PAPER_SIZES).map(([key, p]) =>
+      `<option value="${key}"${key === selected ? ' selected' : ''}>${p.label}</option>`).join('');
+  },
+
   formatDate(timestamp) {
     if (!timestamp) return 'N/A';
     const date = timestamp.seconds ? new Date(timestamp.seconds * 1000)
