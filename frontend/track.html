@@ -82,6 +82,8 @@
 
 <div class="max-w-3xl mx-auto px-4 sm:px-6 mt-6">
   <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <!-- Only for older numbered Tracking IDs -->
+      <input id="trackLastName" type="text" autocomplete="family-name" placeholder="Enter your last name" aria-label="Last name" class="hidden w-full mb-3 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm">
       <div class="flex flex-col sm:flex-row gap-3 mb-4">
         <input id="trackingInput" type="text" placeholder="Tracking ID, e.g. BRGY-SIR-2026-7KQ4M9XP" class="w-full sm:flex-1 min-w-0 px-4 py-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600 text-slate-800 text-sm font-mono">
         <button id="trackBtn" onclick="trackRequest()" class="btn btn-primary-navy">Track</button>
@@ -261,14 +263,32 @@
     if (e.key === 'Enter') trackRequest();
   });
 
+  // Older numbered IDs can be guessed, so they also need the last name
+  function toggleLastName() {
+    var numbered = /-\d{6}$/.test(document.getElementById('trackingInput').value.trim());
+    document.getElementById('trackLastName').classList.toggle('hidden', !numbered);
+    return numbered;
+  }
+  document.getElementById('trackingInput').addEventListener('input', toggleLastName);
+  document.getElementById('trackLastName').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') trackRequest();
+  });
+
   async function trackRequest() {
     var id = document.getElementById('trackingInput').value.trim();
     if (!id) { alert('Please enter your Tracking ID.'); return; }
+    var lastName = '';
+    if (toggleLastName()) {
+      var input = document.getElementById('trackLastName');
+      lastName = input.value.trim();
+      // No alert: a scanned QR code or emailed link lands here first
+      if (!lastName) { showState('none'); input.focus(); return; }
+    }
     showState('loading');
     try {
-      var data = await get('/tracking/' + encodeURIComponent(id));
+      var data = await get('/tracking/' + encodeURIComponent(id) + (lastName ? '?lastName=' + encodeURIComponent(lastName) : ''));
       currentTrackingId = data.trackingId || id;
-      document.getElementById('lastNameInput').value = '';
+      document.getElementById('lastNameInput').value = lastName;
       // Booking state from an earlier lookup must not carry over
       document.getElementById('apptSuccess').classList.add('hidden');
       document.getElementById('appointmentForm').classList.remove('hidden');
@@ -291,6 +311,8 @@
   function clearResults() {
     showState('none');
     document.getElementById('trackingInput').value = '';
+    document.getElementById('trackLastName').value = '';
+    toggleLastName();
     document.getElementById('trackingInput').focus();
   }
 

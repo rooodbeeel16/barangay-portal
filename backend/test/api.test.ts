@@ -262,3 +262,12 @@ test('closed requests are archived, can be restored, and expire', async () => {
   assert.equal((await ref.get()).exists, false);
   assert.equal(stored.has(publicId), false);
 });
+
+test('older numbered tracking IDs still need the last name', async () => {
+  const { data } = await call('POST', '/requests', { body: person('Oldie') });
+  await db().collection('requests').doc(data.requestId).update({ trackingId: 'BRGY-SIR-2026-000040' });
+  const url = '/tracking/BRGY-SIR-2026-000040';
+  assert.equal((await call('GET', url)).status, 400);
+  assert.equal((await call('GET', `${url}?lastName=Santos`)).status, 404);
+  assert.equal((await call('GET', `${url}?lastName=Dela%20Cruz`)).status, 200);
+});

@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { db } from '../config/firebase';
 import rateLimit from 'express-rate-limit';
-import { maskedName } from '../services/publicAccess.service';
+import { maskedName, residentNameMatches } from '../services/publicAccess.service';
 
 const router = Router();
 
@@ -15,18 +15,27 @@ router.get('/:trackingId', trackingLimiter, async (req: Request, res: Response):
   try {
     const trackingId = req.params.trackingId.replace(/[^A-Z0-9\-]/gi, '').toUpperCase();
 
+    // Older IDs were counted up, so one can be guessed from another: those also need the last name
+    const numbered = /-\d{6}$/.test(trackingId);
+    const lastName = req.query.lastName;
+    if (numbered && !lastName) {
+      res.status(400).json({ error: 'Enter your last name to track this request' });
+      return;
+    }
+
     const snapshot = await db().collection('requests')
       .where('trackingId', '==', trackingId)
       .limit(1)
       .get();
 
     const data = snapshot.docs[0]?.data();
-    if (!data) {
-      res.status(404).json({ error: 'No request matches that Tracking ID' });
+    // Same answer for an unknown ID and a wrong last name, so IDs cannot be probed
+    if (!data || (numbered && !residentNameMatches(data, lastName))) {
+      res.status(404).json({ error: numbered ? 'No request matches that Tracking ID and last name' : 'No request matches that Tracking ID' });
       return;
     }
 
-    // IDs run in sequence and anyone can try them, so the name is sent partly hidden
+    // An ID alone can open this, so the name is sent partly hidden
     res.json({
       trackingId: data.trackingId,
       documentType: data.documentType,
