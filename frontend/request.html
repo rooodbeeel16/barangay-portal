@@ -32,6 +32,26 @@
     .f-valid  { border-color: #22c55e !important; box-shadow: 0 0 0 2px rgba(34,197,94,.12); }
     .f-invalid { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239,68,68,.12); }
 
+    /* ID photo upload boxes. The file input stays focusable but invisible. */
+    body .id-input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: 0; border: 0; opacity: 0; overflow: hidden; }
+    .id-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; aspect-ratio: 1.586; /* shape of an ID card */
+      border: 2px dashed #cbd5e1; border-radius: 14px; background: #f8fafc; color: #475569;
+      font-size: .875rem; font-weight: 600; text-align: center; overflow: hidden; cursor: pointer;
+      transition: border-color .18s, background .18s;
+    }
+    .id-tile:hover { border-color: #17365c; background: #eff6ff; }
+    .id-tile img { width: 100%; height: 100%; object-fit: contain; }
+    .id-input:focus-visible + .id-tile { outline: 3px solid #17365c; outline-offset: 2px; }
+    .id-input.f-valid + .id-tile { border-style: solid; border-color: #22c55e; }
+    .id-input.f-invalid + .id-tile { border-color: #ef4444; background: #fff7f8; }
+    html.dark .id-tile { border-color: var(--line-strong); background: var(--field); color: var(--ink-2); }
+    html.dark .id-tile:hover { border-color: #a5c8f7; background: var(--navy-soft); }
+    html.dark .id-input:focus-visible + .id-tile { outline-color: #a5c8f7; }
+    html.dark .id-input.f-valid + .id-tile { border-color: #22c55e; }
+    html.dark .id-input.f-invalid + .id-tile { border-color: #ef4444; }
+
     /* Doc card selected state */
     .doc-card { transition: border-color .18s, box-shadow .18s, background .18s; }
     .doc-card.picked {
@@ -445,19 +465,39 @@
             <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please select your ID type.</span>
           </p>
       </div>
+      <ul class="text-sm text-gray-600 space-y-1 mb-4">
+        <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>Government-issued or school ID, not expired</span></li>
+        <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>All four corners visible</span></li>
+        <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>Text is sharp and readable, with no glare</span></li>
+        <li class="flex items-start gap-2"><i class="fa-solid fa-xmark text-red-500 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>No screenshots, photocopies or edited images</span></li>
+      </ul>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-        <div>
-          <label for="idFront" class="block text-sm font-semibold text-gray-700 mb-1.5">Front of ID <span class="text-red-500">*</span></label>
-          <input type="file" id="idFront" accept="image/jpeg,image/png" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white" onchange="pickIdPhoto('idFront')">
-          <img id="idFront-preview" alt="Preview of the front of your ID" class="hidden mt-2 max-h-32 rounded-lg border border-gray-200">
+        <div class="relative">
+          <p class="text-sm font-semibold text-gray-700 mb-1.5">Front of ID <span class="text-red-500">*</span></p>
+          <input type="file" id="idFront" accept="image/jpeg,image/png" class="id-input" onchange="pickIdPhoto('idFront')">
+          <label for="idFront" class="id-tile">
+            <span id="idFront-empty" class="flex flex-col items-center gap-2"><i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>Upload front</span>
+            <img id="idFront-preview" alt="Preview of the front of your ID" class="hidden">
+          </label>
+          <div id="idFront-actions" class="hidden gap-4 mt-2 text-sm font-semibold">
+            <button type="button" class="text-navy hover:underline" onclick="document.getElementById('idFront').click()"><i class="fa-solid fa-camera-rotate mr-1" aria-hidden="true"></i>Retake</button>
+            <button type="button" class="text-red-600 hover:underline" onclick="removeIdPhoto('idFront')"><i class="fa-solid fa-trash-can mr-1" aria-hidden="true"></i>Remove</button>
+          </div>
           <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idFront-err">
             <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please attach a photo of the front of your ID.</span>
           </p>
         </div>
-        <div>
-          <label for="idBack" class="block text-sm font-semibold text-gray-700 mb-1.5">Back of ID <span class="text-gray-500 font-normal text-xs">(optional)</span></label>
-          <input type="file" id="idBack" accept="image/jpeg,image/png" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy text-sm transition bg-white" onchange="pickIdPhoto('idBack')">
-          <img id="idBack-preview" alt="Preview of the back of your ID" class="hidden mt-2 max-h-32 rounded-lg border border-gray-200">
+        <div class="relative">
+          <p class="text-sm font-semibold text-gray-700 mb-1.5">Back of ID <span class="text-gray-500 font-normal text-xs">(optional)</span></p>
+          <input type="file" id="idBack" accept="image/jpeg,image/png" class="id-input" onchange="pickIdPhoto('idBack')">
+          <label for="idBack" class="id-tile">
+            <span id="idBack-empty" class="flex flex-col items-center gap-2"><i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>Upload back</span>
+            <img id="idBack-preview" alt="Preview of the back of your ID" class="hidden">
+          </label>
+          <div id="idBack-actions" class="hidden gap-4 mt-2 text-sm font-semibold">
+            <button type="button" class="text-navy hover:underline" onclick="document.getElementById('idBack').click()"><i class="fa-solid fa-camera-rotate mr-1" aria-hidden="true"></i>Retake</button>
+            <button type="button" class="text-red-600 hover:underline" onclick="removeIdPhoto('idBack')"><i class="fa-solid fa-trash-can mr-1" aria-hidden="true"></i>Remove</button>
+          </div>
           <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idBack-err">
             <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please choose a JPG or PNG photo.</span>
           </p>
@@ -807,12 +847,30 @@
   // Holds the pending shrink so "Review" can wait for it
   var idWork = { idFront: Promise.resolve(), idBack: Promise.resolve() };
 
+  // Swaps the upload box between its empty state and the chosen photo
+  function showIdPhoto(id, filled) {
+    document.getElementById(id + '-empty').classList.toggle('hidden', filled);
+    document.getElementById(id + '-preview').classList.toggle('hidden', !filled);
+    var actions = document.getElementById(id + '-actions');
+    actions.classList.toggle('hidden', !filled);
+    actions.classList.toggle('flex', filled);
+  }
+
+  function removeIdPhoto(id) {
+    var input = document.getElementById(id);
+    input.value = '';
+    input.classList.remove('f-valid', 'f-invalid');
+    pickIdPhoto(id);
+    input.focus(); // the Remove button is now hidden
+  }
+
   function pickIdPhoto(id) {
     var file = document.getElementById(id).files[0];
     var preview = document.getElementById(id + '-preview');
     var errEl = document.getElementById(id + '-err');
     idPhotos[id] = null;
-    preview.classList.add('hidden');
+    showIdPhoto(id, false);
+    document.getElementById(id).classList.remove('f-valid', 'f-invalid');
     errEl.classList.remove('show');
     if (!file) return;
     idWork[id] = (async function () {
@@ -824,7 +882,7 @@
         idPhotos[id] = blob;
         URL.revokeObjectURL(preview.src);
         preview.src = URL.createObjectURL(blob);
-        preview.classList.remove('hidden'); vf(id);
+        showIdPhoto(id, true); vf(id);
       } catch (e) {
         document.getElementById(id).value = '';
         errEl.querySelector('span').textContent = /JPG|large/.test(e.message) ? e.message : 'That photo could not be read. Please try another.';
