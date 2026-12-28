@@ -1,0 +1,70 @@
+/* =====================================================
+   id-camera.css — full-screen camera with an ID-card frame
+   ===================================================== */
+dialog.idcam {
+  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #000; color: #fff; overflow: hidden;
+}
+dialog.idcam:not([open]) { display: none; }
+.idcam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* The huge shadow dims everything outside the frame */
+.idcam-frame {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  width: min(90vw, 520px, 80vh); aspect-ratio: 1.586; /* shape of an ID card */
+  border-radius: 14px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55); pointer-events: none;
+}
+.idcam-frame span { position: absolute; width: 36px; height: 36px; border: 0 solid #fff; }
+.idcam-frame span:nth-child(1) { top: -3px; left: -3px; border-width: 5px 0 0 5px; border-top-left-radius: 16px; }
+.idcam-frame span:nth-child(2) { top: -3px; right: -3px; border-width: 5px 5px 0 0; border-top-right-radius: 16px; }
+.idcam-frame span:nth-child(3) { bottom: -3px; left: -3px; border-width: 0 0 5px 5px; border-bottom-left-radius: 16px; }
+.idcam-frame span:nth-child(4) { bottom: -3px; right: -3px; border-width: 0 5px 5px 0; border-bottom-right-radius: 16px; }
+
+.idcam-title {
+  position: absolute; left: 50%; bottom: calc(100% + 24px); transform: translateX(-50%);
+  width: max-content; max-width: 90vw; margin: 0; padding: 12px 22px; border-radius: 10px;
+  background: rgba(17, 24, 39, .85); font-size: 1rem; text-align: center;
+}
+
+.idcam button { font: inherit; color: #fff; cursor: pointer; border: 0; background: none; }
+.idcam button:focus-visible { outline: 3px solid #a5c8f7; outline-offset: 3px; }
+.idcam button:disabled { opacity: .4; cursor: default; }
+
+.idcam-back {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px;
+  width: 44px; height: 44px; border-radius: 50%; font-size: 1.25rem !important;
+  background: rgba(17, 24, 39, .6) !important;
+}
+
+.idcam-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 420px;
+  padding: 0 24px max(24px, env(safe-area-inset-bottom));
+}
+.idcam-problem {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 18px; padding: 6px 8px 6px 16px; border-radius: 10px;
+  background: rgba(17, 24, 39, .9); font-size: .9rem;
+}
+.idcam-problem button { padding: 8px 12px; font-weight: 700; color: #c4b5fd; }
+.idcam-controls { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; justify-items: center; }
+.idcam-icon { width: 48px; height: 48px; border-radius: 50%; font-size: 1.5rem !important; }
+.idcam-shutter {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 4px solid #fff !important; background: rgba(255, 255, 255, .35) !important;
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .35);
+}
+.idcam-shutter:not(:disabled):active { background: #fff !important; }
+
+/* Tips and camera errors */
+.idcam-panel {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(360px, calc(100% - 32px)); padding: 22px; border-radius: 14px;
+  background: #111827; text-align: left; font-size: .9rem; line-height: 1.5;
+}
+.idcam-panel[hidden], .idcam [hidden] { display: none; }
+.idcam-panel p { margin: 0 0 12px; }
+.idcam-panel ul { margin: 0 0 16px; padding-left: 18px; list-style: disc; }
+.idcam-panel button { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; font-weight: 600; }
+.idcam-panel .is-primary { background: #2563eb; }
+.idcam-panel .is-plain { background: #374151; }

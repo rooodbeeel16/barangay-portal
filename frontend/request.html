@@ -87,6 +87,7 @@
     }
   </style>
   <link rel="stylesheet" href="/assets/ui.css">
+  <link rel="stylesheet" href="/assets/id-camera.css">
   <link rel="stylesheet" href="/assets/motion.css">
   <link rel="stylesheet" href="/assets/site-dark.css">
 </head>
@@ -467,21 +468,24 @@
       </div>
       <ul class="text-sm text-gray-600 space-y-1 mb-4">
         <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>Government-issued or school ID, not expired</span></li>
-        <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>All four corners visible</span></li>
+        <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>Landscape (wide) photo with all four corners visible</span></li>
         <li class="flex items-start gap-2"><i class="fa-solid fa-check text-green-600 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>Text is sharp and readable, with no glare</span></li>
         <li class="flex items-start gap-2"><i class="fa-solid fa-xmark text-red-500 w-4 mt-1 flex-shrink-0" aria-hidden="true"></i><span>No screenshots, photocopies or edited images</span></li>
       </ul>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div class="relative">
           <p class="text-sm font-semibold text-gray-700 mb-1.5">Front of ID <span class="text-red-500">*</span></p>
-          <input type="file" id="idFront" accept="image/jpeg,image/png" class="id-input" onchange="pickIdPhoto('idFront')">
+          <input type="file" id="idFront" accept="image/jpeg,image/png" class="id-input" onclick="openIdCamera(event, 'idFront')" onchange="pickIdPhoto('idFront')">
           <label for="idFront" class="id-tile">
-            <span id="idFront-empty" class="flex flex-col items-center gap-2"><i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>Upload front</span>
+            <span id="idFront-empty" class="flex flex-col items-center gap-2"><i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>Take front photo</span>
             <img id="idFront-preview" alt="Preview of the front of your ID" class="hidden">
           </label>
-          <div id="idFront-actions" class="hidden gap-4 mt-2 text-sm font-semibold">
+          <div class="flex flex-wrap gap-x-4 gap-y-2 mt-2 text-sm font-semibold">
+          <button type="button" class="text-navy hover:underline" onclick="uploadIdPhoto('idFront')"><i class="fa-solid fa-arrow-up-from-bracket mr-1" aria-hidden="true"></i>Upload a photo</button>
+          <div id="idFront-actions" class="hidden gap-4">
             <button type="button" class="text-navy hover:underline" onclick="document.getElementById('idFront').click()"><i class="fa-solid fa-camera-rotate mr-1" aria-hidden="true"></i>Retake</button>
             <button type="button" class="text-red-600 hover:underline" onclick="removeIdPhoto('idFront')"><i class="fa-solid fa-trash-can mr-1" aria-hidden="true"></i>Remove</button>
+          </div>
           </div>
           <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idFront-err">
             <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please attach a photo of the front of your ID.</span>
@@ -489,14 +493,17 @@
         </div>
         <div class="relative">
           <p class="text-sm font-semibold text-gray-700 mb-1.5">Back of ID <span class="text-gray-500 font-normal text-xs">(optional)</span></p>
-          <input type="file" id="idBack" accept="image/jpeg,image/png" class="id-input" onchange="pickIdPhoto('idBack')">
+          <input type="file" id="idBack" accept="image/jpeg,image/png" class="id-input" onclick="openIdCamera(event, 'idBack')" onchange="pickIdPhoto('idBack')">
           <label for="idBack" class="id-tile">
-            <span id="idBack-empty" class="flex flex-col items-center gap-2"><i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>Upload back</span>
+            <span id="idBack-empty" class="flex flex-col items-center gap-2"><i class="fa-solid fa-camera text-2xl" aria-hidden="true"></i>Take back photo</span>
             <img id="idBack-preview" alt="Preview of the back of your ID" class="hidden">
           </label>
-          <div id="idBack-actions" class="hidden gap-4 mt-2 text-sm font-semibold">
+          <div class="flex flex-wrap gap-x-4 gap-y-2 mt-2 text-sm font-semibold">
+          <button type="button" class="text-navy hover:underline" onclick="uploadIdPhoto('idBack')"><i class="fa-solid fa-arrow-up-from-bracket mr-1" aria-hidden="true"></i>Upload a photo</button>
+          <div id="idBack-actions" class="hidden gap-4">
             <button type="button" class="text-navy hover:underline" onclick="document.getElementById('idBack').click()"><i class="fa-solid fa-camera-rotate mr-1" aria-hidden="true"></i>Retake</button>
             <button type="button" class="text-red-600 hover:underline" onclick="removeIdPhoto('idBack')"><i class="fa-solid fa-trash-can mr-1" aria-hidden="true"></i>Remove</button>
+          </div>
           </div>
           <p class="field-error items-center gap-1 text-red-500 text-xs mt-1.5" id="idBack-err">
             <i class="fa-solid fa-circle-exclamation flex-shrink-0"></i><span>Please choose a JPG or PNG photo.</span>
@@ -749,6 +756,7 @@
 
 <script src="/js/utils.js"></script>
 <script src="/js/api.js"></script>
+<script src="/assets/id-camera.js"></script>
 <script>
   /* ── Nav scroll effect ── */
   (function () {
@@ -831,6 +839,7 @@
 
   async function shrinkPhoto(file) {
     var bitmap = await createImageBitmap(file);
+    if (bitmap.width <= bitmap.height) throw new Error('Please use a landscape (wide) photo. Turn your phone sideways and try again.');
     var scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
     var canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale);
@@ -864,8 +873,35 @@
     input.focus(); // the Remove button is now hidden
   }
 
-  function pickIdPhoto(id) {
-    var file = document.getElementById(id).files[0];
+  // A tap on an upload box opens the framed camera; "Upload a photo" opens
+  // the normal file picker instead.
+  var useFilePicker = false;
+
+  function openIdCamera(event, id) {
+    if (useFilePicker || !IdCamera.supported) return;
+    event.preventDefault();
+    IdCamera.open({
+      title: id === 'idFront' ? 'Frame the front of your ID' : 'Frame the back of your ID',
+      onPhoto: function (blob) {
+        document.getElementById(id).value = '';
+        pickIdPhoto(id, blob);
+      },
+      onUpload: function () { uploadIdPhoto(id); }
+    });
+  }
+
+  function uploadIdPhoto(id) {
+    useFilePicker = true;
+    document.getElementById(id).click();
+    useFilePicker = false;
+  }
+
+  // The file or camera shot each box is currently showing
+  var idSource = { idFront: null, idBack: null };
+
+  function pickIdPhoto(id, shot) {
+    var file = shot || document.getElementById(id).files[0];
+    idSource[id] = file;
     var preview = document.getElementById(id + '-preview');
     var errEl = document.getElementById(id + '-err');
     idPhotos[id] = null;
@@ -878,14 +914,14 @@
         if (!/^image\/(jpeg|png)$/.test(file.type)) throw new Error('Please choose a JPG or PNG photo.');
         var blob = await shrinkPhoto(file);
         if (blob.size > 2 * 1024 * 1024) throw new Error('That photo is too large. Please take a smaller one.');
-        if (document.getElementById(id).files[0] !== file) return; // replaced meanwhile
+        if (idSource[id] !== file) return; // replaced meanwhile
         idPhotos[id] = blob;
         URL.revokeObjectURL(preview.src);
         preview.src = URL.createObjectURL(blob);
         showIdPhoto(id, true); vf(id);
       } catch (e) {
         document.getElementById(id).value = '';
-        errEl.querySelector('span').textContent = /JPG|large/.test(e.message) ? e.message : 'That photo could not be read. Please try another.';
+        errEl.querySelector('span').textContent = /JPG|large|landscape/.test(e.message) ? e.message : 'That photo could not be read. Please try another.';
         errEl.classList.add('show');
       }
     })();
